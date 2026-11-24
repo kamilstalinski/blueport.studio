@@ -28,7 +28,8 @@ export function PlanArt({ focus }: { focus: PlanZone }) {
         <rect className="bp-fill" x="288" y="152" width="118" height="62" />
       </g>
       <g className="bp-zone" data-zone="speed">
-        <rect className="bp-load" x="8" y="8" width="414" height="6" />
+        <rect className="bp-dim" x="24" y="47" width="382" height="9" />
+        <rect className="bp-plan-load" x="24" y="47" width="250" height="9" />
       </g>
       <g className="bp-zone" data-zone="contact">
         <rect className="bp-fill" x="24" y="230" width="382" height="72" />

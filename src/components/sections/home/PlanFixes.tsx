@@ -15,8 +15,8 @@ export function PlanFixes({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(0);
   return (
     <>
+      {children}
       <div className="bp-plan-copy">
-        {children}
         <ul className="bp-fixes">
           {FIXES.map((fix, i) => (
             <li key={fix.zone} data-open={i === open ? "" : undefined}>
