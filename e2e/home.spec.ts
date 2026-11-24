@@ -157,6 +157,18 @@ test("the process lists five steps with their days", async ({ page }) => {
   await expect(process.locator(".bp-day")).toHaveText(["Dzień 0", "Dzień 1", "Dzień 2–10", "Przed startem", "Start"]);
 });
 
+test("the quotes carousel moves with its arrows", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop layout only");
+  await page.goto("/");
+  const quotes = section(page, "Opinie klientów");
+  const track = quotes.locator(".bp-quote-track");
+  const prev = quotes.getByRole("button", { name: "Poprzednia opinia" });
+  await expect(prev).toBeDisabled();
+  await quotes.getByRole("button", { name: "Następna opinia" }).click();
+  await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await expect(prev).toBeEnabled();
+});
+
 test("testimonials quote three named clients over the three facts", async ({ page }) => {
   await page.goto("/");
   const quotes = section(page, "Opinie klientów");
