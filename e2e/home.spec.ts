@@ -287,3 +287,28 @@ test.describe("reduced motion process", () => {
     expect(line.transform === "none" || line.transform === "matrix(1, 0, 0, 1, 0, 0)").toBe(true);
   });
 });
+
+test("SVG bp-dim bars stay visible on the home Plan drawing and the /oferta hero", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  const opacities = (sel: string) => page.locator(sel).evaluateAll((els) => els.map((e) => +getComputedStyle(e).opacity));
+  await page.goto("/");
+  const plan = await opacities(".bp-plan-art rect.bp-dim");
+  expect(plan.length).toBeGreaterThan(0);
+  expect(plan.every((o) => o > 0)).toBe(true);
+  await page.goto("/oferta");
+  const hero = await opacities(".bp-offer-art rect.bp-dim");
+  expect(hero.length).toBeGreaterThan(0);
+  expect(hero.every((o) => o > 0)).toBe(true);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("testimonials and all Plan answers are visible", async ({ page }) => {
+    await page.goto("/");
+    const lis = page.locator(".bp-quote-reveal li");
+    await expect(lis).toHaveCount(3);
+    for (const li of await lis.all()) await expect(li).toHaveCSS("opacity", "1");
+    for (const t of ["Struktura i treść pisane pod wyszukiwanie lokalne", "Optymalizacja szybkości przed publikacją", "Formularz i ścieżka kontaktu w centrum układu"])
+      await expect(page.getByText(t)).toBeVisible();
+  });
+});

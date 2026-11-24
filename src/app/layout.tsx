@@ -122,7 +122,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }}
         />
         <noscript>
-          <style>{".reveal,.bp-stagger>*{opacity:1;transform:none}li.bp-offer-item b{color:var(--papier)}li.bp-offer-item :is(b .bp-arrow,span){opacity:1}"}</style>
+          <style>{".reveal,.bp-stagger>*{opacity:1;transform:none}li.bp-offer-item b{color:var(--papier)}li.bp-offer-item :is(b .bp-arrow,span){opacity:1}.bp-quote-reveal li{opacity:1;transform:none}.bp-fixes [role=region][hidden]{display:block}"}</style>
         </noscript>
       </head>
       <body className="font-body min-h-screen antialiased" suppressHydrationWarning>
