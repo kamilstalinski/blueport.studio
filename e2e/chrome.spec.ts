@@ -24,7 +24,8 @@ test.describe("navbar on desktop", () => {
     await expect(shop).toHaveAttribute("href", "/oferta/sklepy-internetowe");
     await expect(nav.getByRole("link", { name: "Cennik", exact: true })).toHaveAttribute("href", "/cennik");
     await expect(nav.getByRole("link", { name: /Umów rozmowę/ })).toHaveAttribute("href", "/kontakt");
-    await expect(nav.locator(".bp-mega img")).toHaveCount(0);
+    await expect(nav.locator(".bp-mega img")).toHaveCount(1);
+    await expect(nav.getByRole("link", { name: "Wszystkie realizacje" })).toHaveAttribute("href", "/realizacje");
     await nav.getByRole("link", { name: "Kontakt" }).hover();
     await expect(shop).toBeHidden();
 
@@ -35,6 +36,26 @@ test.describe("navbar on desktop", () => {
     await expect(nav.getByRole("link", { name: /^Strona www od 2\s500\szł/ })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(shop).toBeHidden();
+  });
+
+  test("the open panel dims the page and a click on the dim closes it", async ({ page }) => {
+    await page.goto("/o-nas");
+    const dim = page.locator(".bp-dim");
+    await expect(dim).not.toHaveAttribute("data-open", "");
+    await page.getByRole("navigation", { name: "Główna nawigacja" }).getByRole("link", { name: "Oferta" }).hover();
+    await expect(dim).toHaveAttribute("data-open", "");
+    await expect(dim).toHaveAttribute("aria-hidden", "true");
+    await page.mouse.click(700, 800);
+    await expect(dim).not.toHaveAttribute("data-open", "");
+    await expect.poll(() => dim.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+  });
+
+  test("Escape closes the panel and removes the dim", async ({ page }) => {
+    await page.goto("/o-nas");
+    await page.getByRole("navigation", { name: "Główna nawigacja" }).getByRole("link", { name: "Oferta" }).focus();
+    await expect(page.locator(".bp-dim")).toHaveAttribute("data-open", "");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".bp-dim")).not.toHaveAttribute("data-open", "");
   });
 
   test("stays pinned to the top while scrolling", async ({ page }) => {
