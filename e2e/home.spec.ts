@@ -37,20 +37,24 @@ test.describe("collage drift", () => {
   });
 });
 
-test("the plan section argues with a traced page plan", async ({ page }) => {
+test("the plan accordion opens one fix at a time and lights its part of the plan", async ({ page }) => {
   await page.goto("/");
   const plan = section(page, "Planujemy stronę, zanim ją zaprojektujemy");
-  await plan.scrollIntoViewIfNeeded();
+  const triggers = plan.locator(".bp-fixes button");
+  await expect(triggers).toHaveText(["Nie widać Cię w Google", "Strona ładuje się wieki", "Nikt się nie kontaktuje"]);
+  await expect(triggers.first()).toHaveAttribute("aria-expanded", "true");
+  await expect(plan.getByText("Struktura i treść pisane pod wyszukiwanie lokalne")).toBeVisible();
+  await expect(plan.getByText("Formularz i ścieżka kontaktu w centrum układu")).toBeHidden();
+  await expect(plan.locator("[data-focus]")).toHaveAttribute("data-focus", "google");
 
-  await expect(plan.locator(".bp-fixes s")).toHaveText(["Nie widać Cię w Google", "Strona ładuje się wieki", "Nikt się nie kontaktuje"]);
-  await expect(plan.locator(".bp-fixes b")).toHaveText([
-    "Struktura i treść pisane pod wyszukiwanie lokalne",
-    "Optymalizacja szybkości przed publikacją",
-    "Formularz i ścieżka kontaktu w centrum układu",
-  ]);
+  await triggers.nth(2).focus();
+  await page.keyboard.press("Enter");
+  await expect(triggers.nth(2)).toHaveAttribute("aria-expanded", "true");
+  await expect(triggers.first()).toHaveAttribute("aria-expanded", "false");
+  await expect(plan.getByText("Formularz i ścieżka kontaktu w centrum układu")).toBeVisible();
+  await expect(plan.getByText("Struktura i treść pisane pod wyszukiwanie lokalne")).toBeHidden();
+  await expect(plan.locator("[data-focus]")).toHaveAttribute("data-focus", "contact");
   await expect(plan.getByRole("img", { name: /Schemat strony/ })).toBeVisible();
-  // the draw is triggered by scrolling in; its 1.6s transition can stall under CI load, so the end state is checked below
-  await expect(plan.locator(".bp-plan-draw")).toHaveAttribute("data-in", "");
 });
 
 test("the plan route ends fully drawn", async ({ page }) => {
