@@ -107,13 +107,31 @@ test("the offer list keeps exactly one active service while scrolling and on foc
   const offer = section(page, "Strony, sklepy, reklamy i AI dla małych firm");
   const items = offer.locator(".bp-offer-item");
   await offer.scrollIntoViewIfNeeded();
+  const activeIndex = () => items.evaluateAll((els) => els.findIndex((el) => el.hasAttribute("data-active")));
+  for (let i = 0; i < 4; i++) {
+    await expect(offer.locator(".bp-offer-item[data-active]")).toHaveCount(1);
+    await page.mouse.wheel(0, 250);
+  }
+  // scroll drives the index: down the list a later service takes over, back up the first one returns
+  await expect.poll(activeIndex).toBeGreaterThanOrEqual(2);
   for (let i = 0; i < 8; i++) {
     await expect(offer.locator(".bp-offer-item[data-active]")).toHaveCount(1);
-    await page.mouse.wheel(0, i < 4 ? 250 : -250);
+    await page.mouse.wheel(0, -250);
   }
+  await expect.poll(activeIndex).toBe(0);
   await items.nth(3).locator("a").focus();
   await expect(items.nth(3)).toHaveAttribute("data-active", "");
   await expect(offer.locator('.bp-offer-art[data-active]')).toHaveAttribute("data-slug", "wdrozenia-ai");
+});
+
+test("without JS every offer row shows its name and problem line", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto("/");
+  const last = page.locator(".bp-offer-item").nth(3);
+  await expect(last.locator("span")).toHaveCSS("opacity", "1");
+  await expect(last.locator("b")).toHaveCSS("color", "rgb(238, 241, 245)");
+  await context.close();
 });
 
 test("the process lists five steps with their days", async ({ page }) => {
