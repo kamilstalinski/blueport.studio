@@ -6,7 +6,8 @@ import { WORK_SITES } from "@/constants/work";
 
 const COLUMNS = [WORK_SITES.slice(0, 2), WORK_SITES.slice(2, 4), WORK_SITES.slice(4, 6)];
 
-/** Six client sites as a collage; the columns drift at different speeds while scrolling (bp.css). */
+/** Six client sites in three equal columns, each screenshot uncropped with its name under it; the middle column
+    sits lower and the columns drift against each other while scrolling (bp.css). */
 export function WorkWall() {
   return (
     <section className="bp-sec bp-works" id="realizacje" aria-labelledby="works-h">
@@ -20,7 +21,9 @@ export function WorkWall() {
             <div key={sites[0].slug} className="bp-collage-col">
               {sites.map((site) => (
                 <Link key={site.slug} href={`/realizacje/${site.slug}`} className="bp-collage-tile">
-                  <Image src={site.image} alt={`${site.name}, strona ${site.domain}`} width={1200} height={1057} sizes="(max-width: 1023px) 50vw, 50vw" />
+                  <span className="bp-collage-shot">
+                    <Image src={site.image} alt={`${site.name}, strona ${site.domain}`} width={1200} height={1057} sizes="(max-width: 1023px) 50vw, 34vw" />
+                  </span>
                   <span className="bp-collage-cap">
                     <b>{site.name}</b>
                     <span className="bp-mono" translate="no">{site.domain}</span>

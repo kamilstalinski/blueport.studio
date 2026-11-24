@@ -4,7 +4,7 @@
 .bp-scope {
   --tusz: #0A0F17; --tusz-2: #0E141F; --grafit: #1E2633; --line: #1F2836; --line-2: #2C3748;
   --kobalt: #2F55D4; --kobalt-ink: #8AA2F5; --sygnal: #FF5A1F; --sygnal-2: #FF7A47;
-  --papier: #EEF1F5; --muted: #A6B0BF; --faint: #9BA7BA; /* faint holds 4.9:1 on the Silk's brightest band */
+  --papier: #EEF1F5; --muted: #B4BDCA; --faint: #9BA7BA; /* faint holds 4.9:1 on the Silk's brightest band */
   --sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
   --mono: var(--font-martian), ui-monospace, "SF Mono", Menlo, monospace;
   --max: 1280px; --gut: 40px; --row: 64px;
@@ -95,8 +95,8 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 
 /* every screenshot sits in one Payload-style frame: a rounded window on a hairline, and a faint second ring 6px out */
 .bp-scope { --bp-ring: 0 0 0 6px rgb(255 255 255 / .025), 0 0 0 7px rgb(255 255 255 / .09); }
-.bp-win, .bp-frame, .bp-build, .bp-collage-tile, .bp-mega-work img { border-radius: 10px; }
-.bp-frame, .bp-collage-tile, .bp-mega-work img { box-shadow: var(--bp-ring); }
+.bp-win, .bp-frame, .bp-build, .bp-mega-work img { border-radius: 10px; }
+.bp-frame, .bp-mega-work img { box-shadow: var(--bp-ring); }
 .bp-win { background: #0C121C; border: 1px solid var(--line-2); box-shadow: var(--bp-ring), 0 30px 80px -20px rgb(0 0 0 / .7); overflow: hidden; }
 /* the hero's build frame is a window plus its step tabs: the pair wears the frame, not the window alone */
 .bp-build .bp-win { border-radius: 10px 10px 0 0; box-shadow: none; }
@@ -153,28 +153,22 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-sec-body { grid-column: 2 / 5; }
 .bp-sec-wide { grid-column: 1 / 5; }
 
-/* works: centred head over a three-column collage, the columns drift on scroll (Motion block) */
-.bp-works .bp-sec-head { grid-column: 1 / 5; text-align: center; padding: 0; margin: 0 auto 64px; max-width: 40em; }
+/* works: centred head over three equal columns of uncropped screenshots, captions always under them; the middle column
+   sits lower and the columns drift against each other on scroll (Motion block) */
+.bp-works .bp-sec-head { grid-column: 1 / 5; text-align: center; padding: 0; margin: 0 auto 72px; max-width: 40em; }
 .bp-works .bp-sec-head p { margin-inline: auto; }
-.bp-collage { grid-column: 1 / 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; align-items: start; padding-bottom: 48px; }
-.bp-collage-col { display: grid; gap: 24px; --drift: 0px; }
-.bp-collage-col:nth-child(1) { grid-column: 1 / 2; margin-top: 56px; }
-.bp-collage-col:nth-child(2) { grid-column: 2 / 4; --drift: 48px; }
-.bp-collage-col:nth-child(3) { grid-column: 4 / 5; margin-top: 24px; --drift: 24px; }
-.bp-collage-tile { position: relative; display: block; overflow: hidden; border: 1px solid var(--line-2); background: var(--tusz-2); }
-.bp-collage-tile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: filter .35s var(--ease); }
-.bp-collage-col:nth-child(1) .bp-collage-tile:first-child { aspect-ratio: 1 / 1; }
-.bp-collage-col:nth-child(1) .bp-collage-tile:last-child { aspect-ratio: 4 / 3; }
-.bp-collage-col:nth-child(2) .bp-collage-tile:first-child { aspect-ratio: 16 / 10; }
-.bp-collage-col:nth-child(2) .bp-collage-tile:last-child { aspect-ratio: 16 / 12; }
-.bp-collage-col:nth-child(3) .bp-collage-tile:first-child { aspect-ratio: 4 / 3; }
-.bp-collage-col:nth-child(3) .bp-collage-tile:last-child { aspect-ratio: 1 / 1; }
-.bp-collage-tile:hover img, .bp-collage-tile:focus-visible img { filter: brightness(1.08); }
-.bp-collage-cap { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 12px 16px; background: color-mix(in srgb, var(--tusz) 88%, transparent); color: var(--papier); opacity: 0; transition: opacity .25s; }
-.bp-collage-cap b { font-weight: 500; }
-.bp-collage-cap .bp-mono { color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bp-collage-cap .bp-arrow { grid-column: 2; grid-row: 1 / 3; }
-.bp-collage-tile:hover .bp-collage-cap, .bp-collage-tile:focus-visible .bp-collage-cap { opacity: 1; }
+.bp-collage { grid-column: 1 / 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; align-items: start; padding-bottom: 96px; }
+.bp-collage-col { display: grid; gap: 40px; --drift: 24px; }
+.bp-collage-col:nth-child(2) { margin-top: 96px; --drift: 56px; }
+.bp-collage-tile { display: grid; gap: 14px; color: var(--papier); }
+.bp-collage-shot { display: block; overflow: hidden; border: 1px solid var(--line-2); background: var(--tusz-2); border-radius: 10px; box-shadow: var(--bp-ring); transition: border-color .25s var(--ease), box-shadow .25s var(--ease); }
+.bp-collage-shot img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 1057; object-fit: cover; object-position: 50% 0; transition: transform .6s var(--ease); }
+.bp-collage-tile:hover .bp-collage-shot, .bp-collage-tile:focus-visible .bp-collage-shot { border-color: var(--kobalt); box-shadow: 0 0 0 6px rgb(47 85 212 / .12), 0 0 0 7px rgb(47 85 212 / .35); }
+.bp-collage-tile:hover img, .bp-collage-tile:focus-visible img { transform: scale(1.02); }
+.bp-collage-cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding-inline: 4px; }
+.bp-collage-cap b { font-weight: 500; font-size: 17px; }
+.bp-collage-cap .bp-mono { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bp-collage-cap .bp-arrow { grid-column: 2; grid-row: 1 / 3; color: var(--kobalt-ink); transition: transform .25s var(--ease); }
 .bp-collage-tile:hover .bp-arrow, .bp-collage-tile:focus-visible .bp-arrow { transform: translateX(4px); }
 .bp-works .bp-rows-act { grid-column: 1 / 5; }
 /* the collage runs the full window width, 24px from each edge; the section clips what 100vw adds for a scrollbar */
@@ -344,11 +338,9 @@ a:hover > .bp-arrow { transform: translateX(4px); }
   .bp-sec { padding-block: 80px; }
   .bp-sec-head { margin-bottom: 40px; }
   .bp-works .bp-sec-head { margin-bottom: 40px; }
-  .bp-collage { grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 32px; }
+  .bp-collage { grid-template-columns: 1fr 1fr; gap: 24px 12px; padding-bottom: 32px; }
   .bp-collage-col { display: contents; }
-  .bp-collage-col:nth-child(n) { grid-column: auto; margin-top: 0; }
-  .bp-collage .bp-collage-col:nth-child(n) .bp-collage-tile:nth-child(n) { aspect-ratio: 4 / 3; }
-  .bp-collage-cap { display: none; }
+  .bp-collage-cap b { font-size: 15px; }
   .bp-plan-head, .bp-plan .bp-lead, .bp-plan-copy, .bp-plan-art { grid-column: 1 / -1; }
   .bp-plan-head { padding-right: 0; margin-bottom: 24px; } .bp-plan .bp-lead { margin-bottom: 40px; }
   .bp-plan-copy { padding-inline: 0; }

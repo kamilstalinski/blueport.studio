@@ -9,7 +9,7 @@ const Silk = dynamic(() => import("@/components/backgrounds/Silk"), { ssr: false
 const MAX_BLUR_PX = 28;
 
 /** The homepage's ground: React Bits Silk fixed behind every section, in the brand blue held dark (its brightest fold
-    is #1A2F7E, which keeps the grey body text readable) with a faint Sygnał accent on the brightest folds. It blurs
+    is #132459, which keeps the grey body text readable) with a faint Sygnał accent on the brightest folds. It blurs
     as the hero scrolls away, under a dark vignette that keeps the colour off the page edges. */
 export function PageSilk() {
   const layerRef = useRef<HTMLDivElement>(null);
@@ -40,7 +40,7 @@ export function PageSilk() {
   return (
     <div ref={layerRef} className="bp-page-bg" aria-hidden="true">
       <div className="bp-page-bg__paint">
-        <Silk color="#1A2F7E" accent="#FF5A1F" accentStrength={0.28} speed={3} scale={1} rotation={0.35} noiseIntensity={0.7} />
+        <Silk color="#132459" accent="#FF5A1F" accentStrength={0.22} speed={3} scale={1} rotation={0.35} noiseIntensity={0.7} />
       </div>
     </div>
   );

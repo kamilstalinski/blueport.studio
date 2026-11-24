@@ -17,7 +17,9 @@ test("the work collage links six client sites and the full list", async ({ page 
   await expect(tiles.first()).toHaveAttribute("href", "/realizacje/uniqueideas");
   await expect(tiles.first().locator("img")).toHaveAttribute("alt", /Unique Ideas Foundation/);
   await expect(works.getByRole("link", { name: "Wszystkie realizacje" })).toHaveAttribute("href", "/realizacje");
-  await expect(tiles.first()).toHaveCSS("border-radius", "10px");
+  await expect(tiles.first().locator(".bp-collage-shot")).toHaveCSS("border-radius", "10px");
+  // every site is named under its screenshot without hovering
+  await expect(tiles.first().locator(".bp-collage-cap b")).toBeVisible();
 });
 
 test("the work collage spans the full window width", async ({ page, isMobile }) => {
