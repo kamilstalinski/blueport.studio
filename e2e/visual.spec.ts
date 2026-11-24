@@ -57,7 +57,7 @@ for (const route of ROUTES) {
     expect(skipLinkBox, "skip-link should be in the DOM").not.toBeNull();
     expect(skipLinkBox!.y + skipLinkBox!.height, "skip-link should be off-screen (unfocused)").toBeLessThanOrEqual(0);
 
-    /* The homepage's fixed Grainient canvas (PageGrainient) holds one frame under prefers-reduced-motion, which this spec sets,
+    /* The homepage's fixed Silk canvas (PageSilk) holds one frame under prefers-reduced-motion, which this spec sets,
        but it follows the pointer and draws after hydration; `.bp-page-bg canvas` is hidden outright so it can never
        make the baseline flaky. CSS instead of Playwright's `mask`, which would blot out everything above the
        hero-sized canvas.

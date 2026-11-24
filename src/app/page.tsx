@@ -1,6 +1,6 @@
 import { FaqTeaser } from "@/components/pages/FaqTeaser";
 import { HeroHome } from "@/components/sections/HeroHome";
-import { PageGrainient } from "@/components/sections/PageGrainient";
+import { PageSilk } from "@/components/sections/PageSilk";
 import { CtaBand } from "@/components/sections/home/CtaBand";
 import { HomeOffer } from "@/components/sections/home/HomeOffer";
 import { HomePricing } from "@/components/sections/home/HomePricing";
@@ -12,7 +12,7 @@ import { WorkWall } from "@/components/sections/home/WorkWall";
 export default function HomePage() {
   return (
     <div className="bp-home bp-scope">
-      <PageGrainient />
+      <PageSilk />
       {/* the construction grid: four ruled columns the full height of the page */}
       <div className="bp-rails" aria-hidden="true">
         <div className="bp-shell">

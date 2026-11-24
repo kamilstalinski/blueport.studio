@@ -4,7 +4,7 @@
 .bp-scope {
   --tusz: #0A0F17; --tusz-2: #0E141F; --grafit: #1E2633; --line: #1F2836; --line-2: #2C3748;
   --kobalt: #2F55D4; --kobalt-ink: #8AA2F5; --sygnal: #FF5A1F; --sygnal-2: #FF7A47;
-  --papier: #EEF1F5; --muted: #A6B0BF; --faint: #9BA7BA; /* faint holds 4.9:1 on the Grainient's brightest band */
+  --papier: #EEF1F5; --muted: #A6B0BF; --faint: #9BA7BA; /* faint holds 4.9:1 on the Silk's brightest band */
   --sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
   --mono: var(--font-martian), ui-monospace, "SF Mono", Menlo, monospace;
   --max: 1280px; --gut: 40px; --row: 64px;
@@ -132,10 +132,10 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-build-steps li.bp-on { color: var(--papier); }
 .bp-build-steps li.bp-on .bp-mono { color: var(--kobalt-ink); }
 .bp-build-steps li.bp-on::after { transform: none; }
-/* the two hero screens overlap inside columns 3–4: the editor up and right, the build frame lower and left */
+/* the two hero screens overlap: the build frame stays inside columns 3–4, the editor behind it runs out to the window's right edge (.bp-hero clips it) */
 @media (min-width: 1024px) {
   .bp-hero-visual { --bp-front: max(10%, 100% - 640px); }
-  .bp-code-win { position: absolute; top: -48px; left: calc(var(--bp-front) + 18%); right: 0; height: 340px; }
+  .bp-code-win { position: absolute; top: -48px; left: calc(var(--bp-front) + 8%); right: calc(-1 * max(var(--gut), (100vw - var(--max)) / 2)); height: 340px; border-right: 0; border-radius: 10px 0 0 10px; }
   .bp-build { z-index: 1; margin: 112px 0 0 var(--bp-front); }
 }
 .bp-code-win pre { margin: 0; padding: 16px 0; line-height: 1.9; color: var(--papier); white-space: pre; background: var(--tusz-2); height: 100%; }
@@ -405,10 +405,10 @@ a:hover > .bp-arrow { transform: translateX(4px); }
   .bp-top .bp-menu-btn { width: 56px; }
 }
 
-/* ── Grainient layer (React Bits), fixed behind the whole homepage: under the rails and the content. ── */
+/* ── Silk layer (React Bits), fixed behind the whole homepage: under the rails and the content. ── */
 .bp-home { position: relative; isolation: isolate; }
 .bp-page-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-/* blurred by scroll (PageGrainient sets --bg-blur); scaled a touch so the soft edge never shows the page through */
+/* blurred by scroll (PageSilk sets --bg-blur); scaled a touch so the soft edge never shows the page through */
 .bp-page-bg__paint { position: absolute; inset: 0; filter: blur(var(--bg-blur, 0px)); transform: scale(1.06); will-change: filter; }
 /* the dark vignette: Tusz from the sides and a little from the top and bottom, so the colour stays in the middle */
 .bp-page-bg::after { content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -926,3 +926,6 @@ a:hover > .bp-arrow { transform: translateX(4px); }
   .bp-head h1, .bp-head .lede { animation: none; }
   .bp-frame, .bp-frame-pane img { transition: none; }
 }
+
+/* Oferta and Plan sit on solid black, cutting the Silk ground into calmer bands */
+.bp-home-offer, .bp-plan { background: #000; }

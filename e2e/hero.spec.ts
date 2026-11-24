@@ -15,7 +15,7 @@ test("home hero carries the offer, the timeline and the two actions", async ({ p
 });
 
 /* the build timeline reaches stage 3 at 3760ms after hydration (src/lib/hero/buildTimeline.ts) */
-/* CI has no GPU: the page-wide Grainient renders in software there and delays the timers, so wait well past that */
+/* CI has no GPU: the page-wide Silk renders in software there and delays the timers, so wait well past that */
 const STAGE_3_TIMEOUT_MS = 20000;
 
 test("the hero builds a page on the grid and reveals a real client site", async ({ page }) => {
@@ -67,7 +67,7 @@ test("home hero, header and footer have no axe violations", async ({ page }) => 
   expect(results.violations).toEqual([]);
 });
 
-test("two framed screens stay inside the grid without a sideways scroll", async ({ page, isMobile }) => {
+test("the build frame stays inside the grid, the editor runs to the window edge, no sideways scroll", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop layout only");
   for (const width of [1024, 1280, 1600]) {
     await page.setViewportSize({ width, height: 900 });
@@ -78,7 +78,7 @@ test("two framed screens stay inside the grid without a sideways scroll", async 
     await expect(code).toBeVisible();
     await expect(build).toHaveCSS("border-radius", "10px");
     const [c, b] = [await code.boundingBox(), await build.boundingBox()];
-    expect(Math.round(c!.x + c!.width)).toBeLessThanOrEqual(Math.round(shell!.x + shell!.width));
+    expect(Math.round(c!.x + c!.width)).toBeGreaterThanOrEqual(width - 1);
     expect(Math.round(b!.x + b!.width)).toBeLessThanOrEqual(Math.round(shell!.x + shell!.width));
     expect(b!.y).toBeGreaterThan(c!.y);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
