@@ -59,7 +59,8 @@
 .bp-mega-col a span:first-child { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .3s var(--ease); justify-self: start; }
 .bp-mega-col a:hover span:first-child { background-size: 100% 1px; }
 .bp-mega-col a:hover .bp-mono { color: var(--kobalt-ink); }
-.bp-mega-card { display: grid; align-content: start; gap: 24px; padding-right: 24px; }
+/* first column visually, last in DOM so Tab reaches the services first */
+.bp-mega-card { grid-column: 1; grid-row: 1; display: grid; align-content: start; gap: 24px; padding-right: 24px; }
 .bp-mega-work { display: grid; align-content: start; gap: 16px; padding-left: 24px; border-left: 1px solid var(--line); }
 .bp-mega-work img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border: 1px solid var(--line-2); }
 .bp-mega-work a { display: flex; align-items: center; gap: 8px; color: var(--papier); font-weight: 500; }

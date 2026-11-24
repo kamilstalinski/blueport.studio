@@ -89,14 +89,6 @@ export function Navbar() {
                 </Link>
                 <div className="bp-mega" data-open={isPanelOpen ? "" : undefined}>
                   <div className="bp-shell bp-mega-grid">
-                    <div className="bp-mega-card">
-                      <p>Nie wiesz, od czego zacząć? Odpowiadamy w 24 godziny w dni robocze, a rozmowa trwa około 30 minut.</p>
-                      <div className="bp-rows-act">
-                        <Link className="bp-row-act bp-row-act--primary" href="/kontakt" onClick={closeAll}>
-                          Umów rozmowę <Arrow />
-                        </Link>
-                      </div>
-                    </div>
                     <div className="bp-mega-col">
                       <p className="bp-mono">Usługi</p>
                       <ul>
@@ -121,6 +113,14 @@ export function Navbar() {
                           </li>
                         ))}
                       </ul>
+                    </div>
+                    <div className="bp-mega-card">
+                      <p>Nie wiesz, od czego zacząć? Odpowiadamy w 24 godziny w dni robocze, a rozmowa trwa około 30 minut.</p>
+                      <div className="bp-rows-act">
+                        <Link className="bp-row-act bp-row-act--primary" href="/kontakt" onClick={closeAll}>
+                          Umów rozmowę <Arrow />
+                        </Link>
+                      </div>
                     </div>
                     <div className="bp-mega-work">
                       <Image src={WORK_SITES[0].image} alt={WORK_SITES[0].name} width={560} height={350} sizes="280px" />
