@@ -18,4 +18,3 @@ export type WorkSlug = (typeof WORK_SITES)[number]["slug"];
 export const HERO_WORK = WORK_SITES.slice(0, 5);
 
 /** Where a site's live link points. */
-export const siteHref = (site: (typeof WORK_SITES)[number]): string => ("url" in site ? site.url : `https://${site.domain}`);
