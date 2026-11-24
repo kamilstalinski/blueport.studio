@@ -32,7 +32,7 @@ export function QuotesCarousel({ items }: { items: typeof TESTIMONIALS }) {
     <div className="bp-quote-stage">
       <InView className="bp-quote-reveal" margin="0px 0px -25% 0px" threshold={0}>
         {/* tabIndex: a scroll container must be keyboard reachable so arrow keys can pan it */}
-        <ul ref={track} className="bp-quote-track" tabIndex={0} aria-label="Opinie klientów" onScroll={sync} data-lenis-prevent-wheel>
+        <ul ref={track} className="bp-quote-track" tabIndex={0} aria-label="Opinie klientów" onScroll={sync}>
           {items.map((item) => (
             <li key={item.slug}>
               <figure className="bp-quote">

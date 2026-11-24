@@ -169,6 +169,57 @@ test("the quotes carousel moves with its arrows", async ({ page, isMobile }) => 
   await expect(prev).toBeEnabled();
 });
 
+test.describe("quotes carousel behaviour", () => {
+  test.beforeEach(async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop layout only");
+    await page.goto("/");
+  });
+  const get = (page: import("@playwright/test").Page) => {
+    const quotes = section(page, "Opinie klientów");
+    return {
+      quotes,
+      track: quotes.locator(".bp-quote-track"),
+      prev: quotes.getByRole("button", { name: "Poprzednia opinia" }),
+      next: quotes.getByRole("button", { name: "Następna opinia" }),
+    };
+  };
+
+  test("a vertical wheel over the track still scrolls the page", async ({ page }) => {
+    const { track } = get(page);
+    await track.scrollIntoViewIfNeeded();
+    await track.hover();
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.wheel(0, 600);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  });
+
+  test("the arrows disable at the ends and go back", async ({ page }) => {
+    const { track, prev, next } = get(page);
+    for (let i = 0; i < 4 && (await next.isEnabled()); i++) {
+      await next.click();
+      await page.waitForTimeout(700);
+    }
+    await expect(next).toBeDisabled();
+    await expect(prev).toBeEnabled();
+    const end = await track.evaluate((el) => el.scrollLeft);
+    await prev.click();
+    await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeLessThan(end);
+  });
+
+  test("the disabled state follows a manual scroll", async ({ page }) => {
+    const { track, next } = get(page);
+    await track.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+    await expect(next).toBeDisabled();
+  });
+
+  test("the track pans with the keyboard", async ({ page }) => {
+    const { track } = get(page);
+    await track.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+});
+
 test("testimonials quote three named clients over the three facts", async ({ page }) => {
   await page.goto("/");
   const quotes = section(page, "Opinie klientów");
