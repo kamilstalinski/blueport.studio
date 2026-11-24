@@ -3,14 +3,17 @@ import Link from "next/link";
 
 import { Arrow } from "@/components/ui/Arrow";
 import { WORK_SITES } from "@/constants/work";
+import { WorksPin } from "./WorksPin";
 
-const COLUMNS = [WORK_SITES.slice(0, 2), WORK_SITES.slice(2, 4), WORK_SITES.slice(4, 6)];
+// Unique Ideas, Polaqua, Dobre Precle: one site per column
+const COLUMNS = WORK_SITES.slice(0, 3).map((site) => [site]);
 
-/** Six client sites in three equal columns, each screenshot uncropped with its name under it; the middle column
+/** Three client sites in three equal columns, each screenshot uncropped with its name under it; the middle column
     sits lower and the columns drift against each other while scrolling (bp.css). */
 export function WorkWall() {
   return (
     <section className="bp-sec bp-works" id="realizacje" aria-labelledby="works-h">
+      <WorksPin />
       <div className="bp-shell bp-grid">
         <div className="bp-sec-head">
           <h2 id="works-h">Ostatnie realizacje stron internetowych</h2>

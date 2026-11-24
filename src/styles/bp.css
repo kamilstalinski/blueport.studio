@@ -340,6 +340,7 @@ a:hover > .bp-arrow { transform: translateX(4px); }
   .bp-works .bp-sec-head { margin-bottom: 40px; }
   .bp-collage { grid-template-columns: 1fr 1fr; gap: 24px 12px; padding-bottom: 32px; }
   .bp-collage-col { display: contents; }
+  .bp-collage-col:last-child .bp-collage-tile { grid-column: 1 / -1; }
   .bp-collage-cap b { font-size: 15px; }
   .bp-plan-head, .bp-plan .bp-lead, .bp-plan-copy, .bp-plan-art { grid-column: 1 / -1; }
   .bp-plan-head { padding-right: 0; margin-bottom: 24px; } .bp-plan .bp-lead { margin-bottom: 40px; }
@@ -929,10 +930,18 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-home-offer > .bp-shell, .bp-plan > .bp-shell { position: relative; z-index: 1; }
 
 /* Realizacje into Plan: the black arrives as a rounded card over the Silk and opens to the full width as it scrolls in */
+/* and it rides over Realizacje: the work section pins by its bottom edge (WorksPin sets --bp-pin) while Plan scrolls up across it, and recedes
+   (scales down, dims) on Plan's own view timeline */
 @supports (animation-timeline: view()) {
+  .bp-home { timeline-scope: --bp-plan; }
+  .bp-plan { view-timeline: --bp-plan block; }
+  /* only where Plan follows (home): on /oferta nothing opaque would cover the pinned section */
+  .bp-home > .bp-works:has(+ .bp-plan) { position: sticky; top: var(--bp-pin); }
+  .bp-works:has(+ .bp-plan) > .bp-shell { transform-origin: 50% 100%; animation: bp-recede linear both; animation-timeline: --bp-plan; animation-range: entry 0% entry 100%; }
   .bp-plan > .bp-sec-grain { animation: bp-card-open linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
   @media (max-width: 1023px) { .bp-plan > .bp-sec-grain { --bp-card-inset: 12px; } }
 }
+@keyframes bp-recede { to { transform: scale(.94); opacity: .3; } }
 @keyframes bp-card-open {
   from { clip-path: inset(0 var(--bp-card-inset, 4%) 0 var(--bp-card-inset, 4%) round 32px); }
   to { clip-path: inset(0 0 0 0 round 0px); }
@@ -946,5 +955,5 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-fixes [role="region"] p { animation: bp-fix-in .5s var(--ease) both; }
 @keyframes bp-fix-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) {
-  .bp-plan > .bp-sec-grain, .bp-fixes li::before, .bp-fixes [role="region"] p { animation: none !important; }
+  .bp-plan > .bp-sec-grain, .bp-works > .bp-shell, .bp-fixes li::before, .bp-fixes [role="region"] p { animation: none !important; }
 }

@@ -9,11 +9,12 @@ test("the home page has no live-domains strip", async ({ page }) => {
 const section = (page: import("@playwright/test").Page, heading: string) =>
   page.locator("section", { has: page.getByRole("heading", { name: heading, exact: true }) });
 
-test("the work collage links six client sites and the full list", async ({ page }) => {
+test("the work collage links three client sites and the full list", async ({ page }) => {
   await page.goto("/");
   const works = section(page, "Ostatnie realizacje stron internetowych");
   const tiles = works.locator(".bp-collage a");
-  await expect(tiles).toHaveCount(6);
+  await expect(tiles).toHaveCount(3);
+  expect(await tiles.evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual(["/realizacje/uniqueideas", "/realizacje/polaqua", "/realizacje/dobreprecle"]);
   await expect(tiles.first()).toHaveAttribute("href", "/realizacje/uniqueideas");
   await expect(tiles.first().locator("img")).toHaveAttribute("alt", /Unique Ideas Foundation/);
   await expect(works.getByRole("link", { name: "Wszystkie realizacje" })).toHaveAttribute("href", "/realizacje");
@@ -55,11 +56,21 @@ test.describe("plan motion", () => {
     await page.emulateMedia({ reducedMotion: reduce ? "reduce" : "no-preference" });
     await page.goto("/");
     const fixes = page.locator(".bp-fixes");
-    await fixes.scrollIntoViewIfNeeded();
+    if (reduce) {
+      await fixes.scrollIntoViewIfNeeded();
+      return fixes;
+    }
+    // scroll again until the list reports itself on screen: a scroll before hydration can be undone by Lenis
+    await expect(async () => {
+      await fixes.scrollIntoViewIfNeeded();
+      await expect(fixes).toHaveAttribute("data-visible", "", { timeout: 1000 });
+    }).toPass();
     return fixes;
   };
 
   test("the fixes hand over to the next one on their own until a click", async ({ page }) => {
+    // hydration under a full parallel run can take a while before the 5s stroke even starts
+    test.slow();
     const fixes = await plan(page, false);
     // the 5s stroke on the open fix ends, so the second fix opens without a click
     await expect(fixes.locator("button").nth(1)).toHaveAttribute("aria-expanded", "true", { timeout: 15000 });
@@ -73,13 +84,18 @@ test.describe("plan motion", () => {
     await expect(fixes.locator("button").first()).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("the black opens from a card on scroll, and rests under reduced motion", async ({ page }) => {
+  test("the black opens from a card over the pinned work section, and rests under reduced motion", async ({ page }) => {
     await page.goto("/");
     test.skip(!(await page.evaluate(() => CSS.supports("animation-timeline: view()"))), "no scroll-driven animations");
     const layer = page.locator(".bp-plan > .bp-sec-grain");
+    const works = page.locator(".bp-works");
     await expect(layer).toHaveCSS("animation-name", "bp-card-open");
+    // Plan rides over the pinned work section, which recedes under it
+    await expect(works).toHaveCSS("position", "sticky");
+    await expect(works.locator("> .bp-shell")).toHaveCSS("animation-name", "bp-recede");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(layer).toHaveCSS("animation-name", "none");
+    await expect(works.locator("> .bp-shell")).toHaveCSS("animation-name", "none");
   });
 });
 
