@@ -9,21 +9,23 @@ test("the home page has no live-domains strip", async ({ page }) => {
 const section = (page: import("@playwright/test").Page, heading: string) =>
   page.locator("section", { has: page.getByRole("heading", { name: heading, exact: true }) });
 
-test("the work list swaps the browser window to the chosen site", async ({ page }) => {
+test("the work collage links six client sites and the full list", async ({ page }) => {
   await page.goto("/");
   const works = section(page, "Ostatnie realizacje stron internetowych");
-  await works.scrollIntoViewIfNeeded();
-
-  const items = works.locator(".bp-work-item");
-  await expect(items.locator("h3")).toHaveText(["Unique Ideas Foundation", "Polaqua Group", "Dobre Precle"]);
-  await expect(items.first()).toHaveAttribute("aria-pressed", "true");
-  await expect(works.locator("#work-uniqueideas")).toBeVisible();
-
-  await items.nth(1).click();
-  await expect(items.nth(1)).toHaveAttribute("aria-pressed", "true");
-  await expect(works.locator("#work-polaqua")).toHaveAttribute("href", "/realizacje/polaqua");
-  await expect(works.locator("#work-uniqueideas")).toHaveAttribute("inert", "");
+  const tiles = works.locator(".bp-collage a");
+  await expect(tiles).toHaveCount(6);
+  await expect(tiles.first()).toHaveAttribute("href", "/realizacje/uniqueideas");
+  await expect(tiles.first().locator("img")).toHaveAttribute("alt", /Unique Ideas Foundation/);
   await expect(works.getByRole("link", { name: "Wszystkie realizacje" })).toHaveAttribute("href", "/realizacje");
+});
+
+test.describe("reduced motion collage", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+  test("collage columns do not move", async ({ page }) => {
+    await page.goto("/");
+    const cols = page.locator(".bp-collage-col");
+    for (const i of [0, 1, 2]) await expect(cols.nth(i)).toHaveCSS("animation-name", "none");
+  });
 });
 
 test("the plan section argues with a traced page plan", async ({ page }) => {
