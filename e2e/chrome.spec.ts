@@ -116,3 +116,16 @@ test("footer links every section and the legal pages", async ({ page }) => {
   await expect(footer.getByRole("link", { name: "kontakt@blueport.studio" })).toHaveAttribute("href", "mailto:kontakt@blueport.studio");
   await expect(footer).toContainText(`© ${new Date().getFullYear()} Blueport Studio`);
 });
+
+test("the footer ends with the big blueport word, cut by the page edge", async ({ page }) => {
+  await page.goto("/cennik");
+  const word = page.getByRole("contentinfo").locator(".bp-foot-word");
+  await expect(word).toHaveText("blueport");
+  await expect(word).toHaveAttribute("aria-hidden", "true");
+  // both rects in one tick: smooth scrolling would shift two separate reads
+  const [wordBottom, footerBottom] = await page.evaluate(() => [
+    document.querySelector(".bp-foot-word")!.getBoundingClientRect().bottom,
+    document.querySelector("footer")!.getBoundingClientRect().bottom,
+  ]);
+  expect(wordBottom).toBeGreaterThan(footerBottom);
+});

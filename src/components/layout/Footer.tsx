@@ -60,6 +60,7 @@ export function Footer() {
           </span>
         </div>
       </div>
+      <p className="bp-foot-word" aria-hidden="true" translate="no">blueport</p>
     </footer>
   );
 }
