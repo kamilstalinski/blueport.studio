@@ -50,6 +50,17 @@ test.describe("navbar on desktop", () => {
     await expect.poll(() => dim.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
   });
 
+  test("moving the pointer off the panel onto the dimmed page closes it", async ({ page }) => {
+    await page.goto("/o-nas");
+    const nav = page.getByRole("navigation", { name: "Główna nawigacja" });
+    const shop = nav.getByRole("link", { name: /^Sklep internetowy od 4\s900\szł/ });
+    await nav.getByRole("link", { name: "Oferta" }).hover();
+    await expect(shop).toBeVisible();
+    await page.mouse.move(700, 800);
+    await expect(shop).toBeHidden();
+    await expect(page.locator(".bp-dim")).not.toHaveAttribute("data-open", "");
+  });
+
   test("Escape closes the panel and removes the dim", async ({ page }) => {
     await page.goto("/o-nas");
     await page.getByRole("navigation", { name: "Główna nawigacja" }).getByRole("link", { name: "Oferta" }).focus();

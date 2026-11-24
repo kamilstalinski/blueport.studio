@@ -165,7 +165,7 @@ export function Navbar() {
           </Link>
         ))}
       </nav>
-      <div className="bp-dim" aria-hidden="true" data-open={isPanelOpen ? "" : undefined} onClick={closePanel} />
+      <div className="bp-dim" aria-hidden="true" data-open={isPanelOpen ? "" : undefined} onMouseEnter={closePanel} onClick={closePanel} />
     </header>
   );
 }
