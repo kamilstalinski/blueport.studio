@@ -1,8 +1,10 @@
 import { PlanFixes } from "./PlanFixes";
+import { SectionGrainient } from "./SectionGrainient";
 
 export function PlanSection() {
   return (
     <section className="bp-sec bp-plan" id="plan" aria-labelledby="plan-h">
+      <SectionGrainient />
       <div className="bp-shell bp-grid">
         <PlanFixes>
           <h2 id="plan-h" className="bp-plan-head">Planujemy stronę, zanim ją zaprojektujemy</h2>

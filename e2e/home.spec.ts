@@ -50,6 +50,39 @@ test.describe("collage drift", () => {
   });
 });
 
+test.describe("plan motion", () => {
+  const plan = async (page: import("@playwright/test").Page, reduce: boolean) => {
+    await page.emulateMedia({ reducedMotion: reduce ? "reduce" : "no-preference" });
+    await page.goto("/");
+    const fixes = page.locator(".bp-fixes");
+    await fixes.scrollIntoViewIfNeeded();
+    return fixes;
+  };
+
+  test("the fixes hand over to the next one on their own until a click", async ({ page }) => {
+    const fixes = await plan(page, false);
+    // the 5s stroke on the open fix ends, so the second fix opens without a click
+    await expect(fixes.locator("button").nth(1)).toHaveAttribute("aria-expanded", "true", { timeout: 15000 });
+    await fixes.locator("button").first().click();
+    await expect(fixes).not.toHaveAttribute("data-auto");
+  });
+
+  test("under reduced motion the first fix stays open", async ({ page }) => {
+    const fixes = await plan(page, true);
+    await page.waitForTimeout(6000);
+    await expect(fixes.locator("button").first()).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("the black opens from a card on scroll, and rests under reduced motion", async ({ page }) => {
+    await page.goto("/");
+    test.skip(!(await page.evaluate(() => CSS.supports("animation-timeline: view()"))), "no scroll-driven animations");
+    const layer = page.locator(".bp-plan > .bp-sec-grain");
+    await expect(layer).toHaveCSS("animation-name", "bp-card-open");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(layer).toHaveCSS("animation-name", "none");
+  });
+});
+
 test("the plan accordion opens one fix at a time and lights its part of the plan", async ({ page }) => {
   await page.goto("/");
   const plan = section(page, "Planujemy stronę, zanim ją zaprojektujemy");
