@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { HeroBuildFrame } from "@/components/sections/HeroBuildFrame";
+import { HeroCodeScreen } from "@/components/sections/HeroCodeScreen";
 import { Arrow } from "@/components/ui/Arrow";
 
 export function HeroHome() {
@@ -23,6 +24,7 @@ export function HeroHome() {
           </div>
         </div>
         <div className="bp-hero-visual">
+          <HeroCodeScreen />
           <HeroBuildFrame />
         </div>
       </div>
