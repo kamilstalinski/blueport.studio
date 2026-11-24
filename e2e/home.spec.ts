@@ -1,18 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const DOMAINS = ["uniqueideasfoundation.pl", "polaquagroup.eu", "dobreprecle.pl", "spavalnia.pl", "vilmart.pl", "dowytrenowania.pl", "abcmosty.pl", "afterthesin.com"];
-/* Polaqua serves plain http until it moves to polaquagroup.com */
-const HREFS: Record<string, string> = { "polaquagroup.eu": "http://polaquagroup.eu" };
-
-test("the client domains link out to the eight live sites", async ({ page }) => {
+test("the home page has no live-domains strip", async ({ page }) => {
   await page.goto("/");
-  const links = page.locator(".bp-domains a");
-  await expect(links).toHaveText(DOMAINS);
-  for (const [index, domain] of DOMAINS.entries()) {
-    await expect(links.nth(index)).toHaveAttribute("href", HREFS[domain] ?? `https://${domain}`);
-    await expect(links.nth(index)).toHaveAttribute("rel", "noopener noreferrer");
-  }
+  await expect(page.locator(".bp-domains, .bp-live")).toHaveCount(0);
 });
 
 const section = (page: import("@playwright/test").Page, heading: string) =>
