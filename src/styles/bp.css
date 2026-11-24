@@ -242,10 +242,8 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-feat { list-style: none; margin: 28px 0 32px; padding: 0; font-size: 15px; flex: 1; }
 .bp-feat li { padding: 11px 0; border-top: 1px solid var(--line); color: var(--muted); }
 .bp-plan-col .bp-row-act, .bp-custom .bp-row-act { margin: 0 -24px; border-top: 1px solid var(--line-2); }
-.bp-custom { padding: 32px 24px 0; display: flex; flex-direction: column; font-size: 15px; }
-.bp-custom p { flex: 1; margin: 0 0 32px; color: var(--muted); }
-.bp-custom .bp-row-act { font-size: 16px; }
-.bp-custom b { color: var(--papier); font-weight: 500; font-size: 18px; }
+.bp-custom { padding: 32px 24px 0; display: flex; flex-direction: column; }
+.bp-custom p { flex: 1; margin: 6px 0 32px; font-size: 15px; color: var(--muted); }
 .bp-pricing .bp-sec-head .bp-rows-act { margin: 36px auto 0; max-width: 400px; }
 .bp-plan-col, .bp-custom { min-width: 0; overflow-wrap: anywhere; }
 

@@ -60,9 +60,8 @@ export function HomePricing({ onPricePage = false }: { onPricePage?: boolean }) 
             );
           })}
           <div className="bp-custom">
+            <h3>Projekt dedykowany</h3>
             <p>
-              <b>Projekt dedykowany</b>
-              <br />
               {`${DEDICATED.tech}, dla integracji API i skalowania. Od ${formatPrice(DEDICATED.basePrice)} zł, ${DEDICATED.deliveryLabel}.`}
             </p>
             <Link

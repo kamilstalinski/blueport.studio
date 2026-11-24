@@ -72,7 +72,7 @@ test("the plan route ends fully drawn", async ({ page }) => {
   expect(await route.evaluate((el) => Math.abs(parseFloat(getComputedStyle(el).strokeDashoffset)))).toBeLessThan(0.5);
 });
 
-test("pricing shows three packages from the price list and the dedicated project", async ({ page }) => {
+test("pricing shows three packages from the price list and the dedicated project", async ({ page }, testInfo) => {
   await page.goto("/");
   const pricing = section(page, "Trzy pakiety. Cena znana przed startem.");
   await pricing.scrollIntoViewIfNeeded();
@@ -91,6 +91,13 @@ test("pricing shows three packages from the price list and the dedicated project
   const cells = pricing.locator(".bp-plans > *");
   await expect(cells).toHaveCount(4);
   await expect(cells.nth(3)).toHaveClass(/bp-custom/);
+  if (testInfo.project.name === "desktop") {
+    const heights = await cells.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+    const sizes = await cells.evaluateAll((els) => els.map((el) => getComputedStyle(el.querySelector(".bp-row-act")!).fontSize));
+    expect(sizes[3]).toBe(sizes[2]);
+    expect(await cells.nth(3).locator("h3").count()).toBe(1);
+  }
 });
 
 test("the offer section links the four services and the hub", async ({ page }) => {
