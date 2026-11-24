@@ -17,6 +17,17 @@ test("the work collage links six client sites and the full list", async ({ page 
   await expect(tiles.first()).toHaveAttribute("href", "/realizacje/uniqueideas");
   await expect(tiles.first().locator("img")).toHaveAttribute("alt", /Unique Ideas Foundation/);
   await expect(works.getByRole("link", { name: "Wszystkie realizacje" })).toHaveAttribute("href", "/realizacje");
+  await expect(tiles.first()).toHaveCSS("border-radius", "10px");
+});
+
+test("the work collage spans the full window width", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop layout only");
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto("/");
+  const box = await page.locator(".bp-collage").boundingBox();
+  expect(box!.x).toBeLessThan(40);
+  expect(box!.x + box!.width).toBeGreaterThan(1600 - 40);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1600);
 });
 
 test.describe("collage drift", () => {
@@ -195,9 +206,14 @@ test.describe("quotes carousel behaviour", () => {
 
   test("the arrows disable at the ends and go back", async ({ page }) => {
     const { track, prev, next } = get(page);
+    // wait for each smooth scroll to land before reading the button again, or a click can hit a button that just disabled
+    const settled = async () => {
+      let last = -1;
+      await expect.poll(async () => { const now = await track.evaluate((el) => el.scrollLeft); const still = now === last; last = now; return still; }, { intervals: [150] }).toBe(true);
+    };
     for (let i = 0; i < 4 && (await next.isEnabled()); i++) {
       await next.click();
-      await page.waitForTimeout(700);
+      await settled();
     }
     await expect(next).toBeDisabled();
     await expect(prev).toBeEnabled();

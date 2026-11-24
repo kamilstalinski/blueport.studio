@@ -67,17 +67,19 @@ test("home hero, header and footer have no axe violations", async ({ page }) => 
   expect(results.violations).toEqual([]);
 });
 
-test("two screens bleed to the right edge without a sideways scroll", async ({ page, isMobile }) => {
+test("two framed screens stay inside the grid without a sideways scroll", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop layout only");
   for (const width of [1024, 1280, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const code = page.locator("section#hero .bp-code-win");
     const build = page.locator("section#hero .bp-build");
+    const shell = await page.locator("section#hero .bp-shell").boundingBox();
     await expect(code).toBeVisible();
+    await expect(build).toHaveCSS("border-radius", "10px");
     const [c, b] = [await code.boundingBox(), await build.boundingBox()];
-    expect(Math.round(c!.x + c!.width)).toBeGreaterThanOrEqual(width - 1);
-    expect(Math.round(b!.x + b!.width)).toBeGreaterThanOrEqual(width - 1);
+    expect(Math.round(c!.x + c!.width)).toBeLessThanOrEqual(Math.round(shell!.x + shell!.width));
+    expect(Math.round(b!.x + b!.width)).toBeLessThanOrEqual(Math.round(shell!.x + shell!.width));
     expect(b!.y).toBeGreaterThan(c!.y);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }

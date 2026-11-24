@@ -20,7 +20,7 @@ export function WorkWall() {
             <div key={sites[0].slug} className="bp-collage-col">
               {sites.map((site) => (
                 <Link key={site.slug} href={`/realizacje/${site.slug}`} className="bp-collage-tile">
-                  <Image src={site.image} alt={`${site.name}, strona ${site.domain}`} width={1200} height={1057} sizes="(max-width: 1023px) 50vw, 33vw" />
+                  <Image src={site.image} alt={`${site.name}, strona ${site.domain}`} width={1200} height={1057} sizes="(max-width: 1023px) 50vw, 50vw" />
                   <span className="bp-collage-cap">
                     <b>{site.name}</b>
                     <span className="bp-mono" translate="no">{site.domain}</span>

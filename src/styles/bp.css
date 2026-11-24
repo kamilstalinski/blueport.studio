@@ -93,7 +93,15 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-hero-copy .bp-rows-act { max-width: 400px; }
 .bp-hero-visual { grid-column: 3 / 5; position: relative; }
 
-.bp-win { background: #0C121C; border: 1px solid var(--line-2); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .7), 0 2px 0 rgb(255 255 255 / .03) inset; overflow: hidden; }
+/* every screenshot sits in one Payload-style frame: a rounded window on a hairline, and a faint second ring 6px out */
+.bp-scope { --bp-ring: 0 0 0 6px rgb(255 255 255 / .025), 0 0 0 7px rgb(255 255 255 / .09); }
+.bp-win, .bp-frame, .bp-build, .bp-collage-tile, .bp-mega-work img { border-radius: 10px; }
+.bp-frame, .bp-collage-tile, .bp-mega-work img { box-shadow: var(--bp-ring); }
+.bp-win { background: #0C121C; border: 1px solid var(--line-2); box-shadow: var(--bp-ring), 0 30px 80px -20px rgb(0 0 0 / .7); overflow: hidden; }
+/* the hero's build frame is a window plus its step tabs: the pair wears the frame, not the window alone */
+.bp-build .bp-win { border-radius: 10px 10px 0 0; box-shadow: none; }
+.bp-build .bp-build-steps { border-radius: 0 0 10px 10px; overflow: hidden; }
+.bp-build { box-shadow: var(--bp-ring), 0 40px 100px -20px rgb(0 0 0 / .85); }
 .bp-win-bar { height: 38px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid var(--line-2); color: var(--faint); }
 .bp-win-bar .bp-url { flex: 1; height: 24px; display: flex; align-items: center; padding: 0 10px; background: var(--tusz); border: 1px solid var(--line); color: var(--muted); }
 .bp-win-bar svg { width: 14px; height: 14px; color: var(--faint); }
@@ -124,13 +132,11 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-build-steps li.bp-on { color: var(--papier); }
 .bp-build-steps li.bp-on .bp-mono { color: var(--kobalt-ink); }
 .bp-build-steps li.bp-on::after { transform: none; }
-/* the two hero screens run past the shell to the window edge; .bp-hero clips the overshoot (100vw counts the scrollbar) */
+/* the two hero screens overlap inside columns 3–4: the editor up and right, the build frame lower and left */
 @media (min-width: 1024px) {
-  .bp-hero-visual { --bp-front: max(10%, 100% - 640px); margin-right: calc(-1 * max(var(--gut), (100vw - var(--max)) / 2)); }
-  .bp-hero-visual .bp-win, .bp-hero-visual .bp-build-steps { border-right: 0; }
+  .bp-hero-visual { --bp-front: max(10%, 100% - 640px); }
   .bp-code-win { position: absolute; top: -48px; left: calc(var(--bp-front) + 18%); right: 0; height: 340px; }
   .bp-build { z-index: 1; margin: 112px 0 0 var(--bp-front); }
-  .bp-build .bp-win { box-shadow: 0 40px 100px -20px rgb(0 0 0 / .85), 0 2px 0 rgb(255 255 255 / .03) inset; }
 }
 .bp-code-win pre { margin: 0; padding: 16px 0; line-height: 1.9; color: var(--papier); white-space: pre; background: var(--tusz-2); height: 100%; }
 .bp-code-win .bp-win-bar .bp-mono { color: var(--muted); }
@@ -171,6 +177,11 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-collage-tile:hover .bp-collage-cap, .bp-collage-tile:focus-visible .bp-collage-cap { opacity: 1; }
 .bp-collage-tile:hover .bp-arrow, .bp-collage-tile:focus-visible .bp-arrow { transform: translateX(4px); }
 .bp-works .bp-rows-act { grid-column: 1 / 5; }
+/* the collage runs the full window width, 24px from each edge; the section clips what 100vw adds for a scrollbar */
+@media (min-width: 1024px) {
+  .bp-works { overflow-x: clip; }
+  .bp-collage { margin-inline: calc(24px - max(var(--gut), (100vw - var(--max)) / 2)); }
+}
 
 /* plan */
 .bp-plan-head { grid-column: 1 / 3; padding: 0 24px 0 0; margin: 0 0 56px; }
@@ -784,14 +795,14 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-wall + .bp-wall { margin-top: 0; }
 .bp-wall > * { min-width: 0; padding: 0 24px 48px 0; }
 .bp-wall > :nth-child(3n) { padding-right: 0; }
-.bp-frame { display: block; background: #0C121C; border: 1px solid var(--line-2); transition: border-color .3s, transform .5s var(--ease), box-shadow .5s var(--ease); }
+.bp-frame { display: block; overflow: hidden; background: #0C121C; border: 1px solid var(--line-2); transition: border-color .3s, transform .5s var(--ease), box-shadow .5s var(--ease); }
 /* the domain always reads whole; the project type gives way and ellipsizes when the window is narrow */
 .bp-frame .bp-url { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bp-win-kind { flex: 0 1000 auto; min-width: 0; margin-left: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; color: var(--faint); }
 .bp-frame-pane { position: relative; overflow: hidden; aspect-ratio: 4 / 3.9; background: #fff; }
 .bp-frame-pane img { display: block; width: 100%; height: auto; transform: translateY(0); transition: transform .85s var(--ease); }
 @media (hover: hover) {
-  .bp-frame:hover { border-color: var(--kobalt); transform: translateY(-4px); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .8); }
+  .bp-frame:hover { border-color: var(--kobalt); transform: translateY(-4px); box-shadow: var(--bp-ring), 0 30px 60px -30px rgb(0 0 0 / .8); }
   .bp-frame:hover .bp-frame-pane img { transform: translateY(var(--shift, 0)); transition-duration: var(--dur, 10s); transition-timing-function: linear; }
 }
 .bp-frame:focus-visible .bp-frame-pane img { transform: translateY(var(--shift, 0)); transition-duration: var(--dur, 10s); transition-timing-function: linear; }
