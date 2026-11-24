@@ -88,6 +88,9 @@ test("pricing shows three packages from the price list and the dedicated project
   await expect(plans.getByRole("link", { name: "Umów rozmowę" })).toHaveCount(3);
   await expect(plans.nth(2).getByRole("link", { name: "Umów rozmowę" })).toHaveAttribute("href", "/kontakt?temat=sklep");
   await expect(pricing.locator(".bp-custom").getByRole("link", { name: "Umów rozmowę" })).toHaveAttribute("href", "/kontakt?temat=dedykowany");
+  const cells = pricing.locator(".bp-plans > *");
+  await expect(cells).toHaveCount(4);
+  await expect(cells.nth(3)).toHaveClass(/bp-custom/);
 });
 
 test("the offer section links the four services and the hub", async ({ page }) => {

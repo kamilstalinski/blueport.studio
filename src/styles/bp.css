@@ -228,7 +228,9 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-home-offer-all { grid-column: 1 / 3; margin-right: 24px; }
 
 /* pricing */
-.bp-plans { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-2); }
+.bp-pricing .bp-sec-head { grid-column: 1 / 5; text-align: center; padding: 0; margin: 0 auto 64px; max-width: 40em; }
+.bp-pricing .bp-sec-head p { margin-inline: auto; }
+.bp-plans { grid-column: 1 / 5; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line-2); }
 .bp-plan-col { padding: 32px 24px 0; display: flex; flex-direction: column; position: relative; }
 .bp-plan-col.bp-is-top { background: var(--tusz-2); }
 .bp-plan-col.bp-is-top::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--kobalt); }
@@ -239,12 +241,13 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-plan-col .bp-pick { margin-top: 10px; color: var(--kobalt-ink); }
 .bp-feat { list-style: none; margin: 28px 0 32px; padding: 0; font-size: 15px; flex: 1; }
 .bp-feat li { padding: 11px 0; border-top: 1px solid var(--line); color: var(--muted); }
-.bp-plan-col .bp-row-act { margin: 0 -24px; border-top: 1px solid var(--line-2); }
-.bp-custom { display: grid; gap: 16px; margin: 40px -24px 0 0; padding: 24px; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); font-size: 15px; }
-.bp-custom b { color: var(--papier); font-weight: 500; }
-.bp-custom a { display: inline-flex; align-items: center; gap: 10px; color: var(--papier); font-weight: 500; }
-.bp-custom a:hover { color: var(--kobalt-ink); }
-.bp-pricing .bp-sec-head .bp-rows-act { margin: 36px -24px 0 0; }
+.bp-plan-col .bp-row-act, .bp-custom .bp-row-act { margin: 0 -24px; border-top: 1px solid var(--line-2); }
+.bp-custom { padding: 32px 24px 0; display: flex; flex-direction: column; font-size: 15px; }
+.bp-custom p { flex: 1; margin: 0 0 32px; color: var(--muted); }
+.bp-custom .bp-row-act { font-size: 16px; }
+.bp-custom b { color: var(--papier); font-weight: 500; font-size: 18px; }
+.bp-pricing .bp-sec-head .bp-rows-act { margin: 36px auto 0; max-width: 400px; }
+.bp-plan-col, .bp-custom { min-width: 0; overflow-wrap: anywhere; }
 
 /* process */
 .bp-steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
@@ -329,12 +332,13 @@ a:hover > .bp-arrow { transform: translateX(4px); }
   .bp-offer-item :is(b .bp-arrow, span) { opacity: 1; }
   .bp-offer-panel { display: none; }
   .bp-plans, .bp-quotes, .bp-facts { grid-template-columns: 1fr; }
-  .bp-plan-col, .bp-quote, .bp-facts div { border-right: 0; border-bottom: 1px solid var(--line); }
-  .bp-plan-col { padding: 28px 16px 0; } .bp-plan-col .bp-row-act { margin: 0 -16px; }
-  .bp-pricing .bp-sec-head .bp-rows-act { margin-inline: 0; }
+  .bp-plan-col, .bp-custom, .bp-quote, .bp-facts div { border-right: 0; border-bottom: 1px solid var(--line); }
+  .bp-plan-col, .bp-custom { padding: 28px 16px 0; } .bp-plan-col .bp-row-act, .bp-custom .bp-row-act { margin: 0 -16px; }
+  .bp-pricing .bp-sec-head .bp-rows-act { margin-inline: 0; max-width: none; }
+  .bp-pricing .bp-sec-head, .bp-plans { grid-column: 1 / -1; }
+  .bp-pricing .bp-sec-head { margin-bottom: 40px; }
   .bp-steps li { grid-template-columns: 1fr; }
   .bp-steps .bp-day { padding: 20px 16px 0; } .bp-steps .bp-what { border-left: 0; padding: 8px 16px 20px; }
-  .bp-custom { margin-inline: 0; padding: 20px 16px; }
   .bp-close { padding-top: 96px; }
   .bp-close .bp-rows-act { margin-top: 40px; }
   .bp-foot .bp-grid { grid-template-columns: 1fr 1fr; }
@@ -413,7 +417,7 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 
 /* pricing columns and quotes arrive in turn once the group is well on screen (InView sets data-in) */
 .bp-stagger > * { opacity: 0; transform: translateY(32px); transition: opacity .8s var(--ease), transform 1s var(--ease); }
-.bp-stagger > :nth-child(2) { transition-delay: .12s; } .bp-stagger > :nth-child(3) { transition-delay: .24s; }
+.bp-stagger > :nth-child(2) { transition-delay: .12s; } .bp-stagger > :nth-child(3) { transition-delay: .24s; } .bp-stagger > :nth-child(4) { transition-delay: .36s; }
 .bp-stagger[data-in] > * { opacity: 1; transform: none; }
 
 /* scroll-linked: the process line grows with the reader, from the middle of the screen */

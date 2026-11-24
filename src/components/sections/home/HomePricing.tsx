@@ -28,44 +28,51 @@ export function HomePricing({ onPricePage = false }: { onPricePage?: boolean }) 
               </Link>
             )}
           </div>
+        </div>
+        <InView className="bp-plans bp-stagger" margin={STAGGER_MARGIN} threshold={0}>
+          {HOME_TIERS.map((tier) => {
+            const pkg = PACKAGES[tier.packageId];
+            return (
+              <article
+                key={tier.packageId}
+                className={cn("bp-plan-col", tier.featured && "bp-is-top")}
+              >
+                <h3>{tier.name}</h3>
+                <span className="bp-tech bp-mono">{pkg.tech}</span>
+                <p className="bp-price">
+                  <small>od</small>
+                  {formatPrice(pkg.basePrice)}&nbsp;zł
+                </p>
+                <p className="bp-days bp-mono">{pkg.deliveryLabel}</p>
+                {tier.tag && <p className="bp-pick">{tier.tag}</p>}
+                <ul className="bp-feat">
+                  {tier.features.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
+                <Link
+                  className="bp-row-act"
+                  href={`/kontakt?temat=${packageTopic(tier.packageId)}`}
+                >
+                  Umów rozmowę<span className="sr-only">: {tier.name}</span> <Arrow />
+                </Link>
+              </article>
+            );
+          })}
           <div className="bp-custom">
             <p>
               <b>Projekt dedykowany</b>
               <br />
               {`${DEDICATED.tech}, dla integracji API i skalowania. Od ${formatPrice(DEDICATED.basePrice)} zł, ${DEDICATED.deliveryLabel}.`}
             </p>
-            <Link href={`/kontakt?temat=${packageTopic("projekt-dedykowany")}`}>
+            <Link
+              className="bp-row-act"
+              href={`/kontakt?temat=${packageTopic("projekt-dedykowany")}`}
+            >
               Umów rozmowę <Arrow />
             </Link>
           </div>
-        </div>
-        <div className="bp-sec-body">
-          <InView className="bp-plans bp-stagger" margin={STAGGER_MARGIN} threshold={0}>
-            {HOME_TIERS.map((tier) => {
-              const pkg = PACKAGES[tier.packageId];
-              return (
-                <article key={tier.packageId} className={cn("bp-plan-col", tier.featured && "bp-is-top")}>
-                  <h3>{tier.name}</h3>
-                  <span className="bp-tech bp-mono">{pkg.tech}</span>
-                  <p className="bp-price">
-                    <small>od</small>
-                    {formatPrice(pkg.basePrice)}&nbsp;zł
-                  </p>
-                  <p className="bp-days bp-mono">{pkg.deliveryLabel}</p>
-                  {tier.tag && <p className="bp-pick">{tier.tag}</p>}
-                  <ul className="bp-feat">
-                    {tier.features.map((feature) => (
-                      <li key={feature}>{feature}</li>
-                    ))}
-                  </ul>
-                  <Link className="bp-row-act" href={`/kontakt?temat=${packageTopic(tier.packageId)}`}>
-                    Umów rozmowę<span className="sr-only">: {tier.name}</span> <Arrow />
-                  </Link>
-                </article>
-              );
-            })}
-          </InView>
-        </div>
+        </InView>
       </div>
     </section>
   );
