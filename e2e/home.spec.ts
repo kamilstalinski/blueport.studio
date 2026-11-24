@@ -101,6 +101,21 @@ test("the offer section links the four services and the hub", async ({ page }) =
   await expect(offer).not.toContainText("zł");
 });
 
+test("the offer list keeps exactly one active service while scrolling and on focus", async ({ page, isMobile }) => {
+  test.skip(isMobile, "pinned layout is desktop only");
+  await page.goto("/");
+  const offer = section(page, "Strony, sklepy, reklamy i AI dla małych firm");
+  const items = offer.locator(".bp-offer-item");
+  await offer.scrollIntoViewIfNeeded();
+  for (let i = 0; i < 8; i++) {
+    await expect(offer.locator(".bp-offer-item[data-active]")).toHaveCount(1);
+    await page.mouse.wheel(0, i < 4 ? 250 : -250);
+  }
+  await items.nth(3).locator("a").focus();
+  await expect(items.nth(3)).toHaveAttribute("data-active", "");
+  await expect(offer.locator('.bp-offer-art[data-active]')).toHaveAttribute("data-slug", "wdrozenia-ai");
+});
+
 test("the process lists five steps with their days", async ({ page }) => {
   await page.goto("/");
   const process = section(page, "Od zapytania do publikacji w pięciu krokach");

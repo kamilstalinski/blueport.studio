@@ -203,6 +203,30 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) { .bp-plan-art .bp-zone { transition: none; } .bp-plan-art .bp-route { stroke-dashoffset: 0; } .bp-plan-art .bp-pin { opacity: 1; } }
 .bp-plan-art figcaption { margin-top: 20px; font-size: 14px; color: var(--faint); max-width: 40ch; }
 
+/* offer: the service names in big type (cols 1–2), each active for ~40vh of scroll; the sticky panel (cols 3–4) shows the
+   active one's picture. Colour switches without a transition (Motion block: opacity only); the dim name keeps 3:1 for axe. */
+.bp-home-offer-head { grid-column: 1 / 3; padding-right: 24px; margin-bottom: 72px; }
+.bp-home-offer-head p { margin-top: 20px; font-size: 16px; }
+.bp-offer-list { grid-column: 1 / 3; list-style: none; margin: 0; padding: 0 24px 0 0; }
+.bp-offer-item { min-height: 40vh; }
+.bp-offer-item a { display: grid; gap: 16px; padding-block: 4px; }
+.bp-offer-item b { display: flex; align-items: center; gap: 20px; font-size: clamp(32px, 3.4vw, 52px); font-weight: 500; line-height: 1.02; letter-spacing: -.032em; color: color-mix(in srgb, var(--papier) 40%, var(--tusz)); }
+.bp-offer-item b .bp-arrow { width: 28px; height: 28px; }
+.bp-offer-item :is(b .bp-arrow, span) { opacity: 0; transition: opacity .4s var(--ease), transform .35s var(--ease); }
+.bp-offer-item span { max-width: 44ch; color: var(--muted); font-size: 17px; text-wrap: pretty; }
+.bp-offer-item[data-active] b { color: var(--papier); }
+.bp-offer-item[data-active] :is(b .bp-arrow, span) { opacity: 1; }
+.bp-offer-item a:hover .bp-arrow { transform: translateX(4px); }
+.bp-offer-panel { --h: min(500px, calc(100svh - var(--row) - 96px)); grid-column: 3 / 5; padding-left: 24px; align-self: start; position: sticky; top: calc(50svh + var(--row) / 2 - var(--h) / 2); height: var(--h); display: grid; pointer-events: none; }
+.bp-offer-panel .bp-offer-art { grid-area: 1 / 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; opacity: 0; transition: opacity .4s var(--ease); }
+.bp-offer-panel .bp-offer-art[data-active] { opacity: 1; }
+.bp-offer-panel .bp-svc-win { flex: 1; display: flex; flex-direction: column; margin: 0; }
+.bp-offer-panel .bp-svc-win .bp-view { flex: 1; aspect-ratio: auto; }
+.bp-offer-art > svg { max-height: 100%; }
+.bp-offer-panel .bp-win-bar svg { width: 14px; }
+.bp-offer-panel .bp-offer-art[data-active] .bp-route { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s var(--ease) .2s; }
+.bp-home-offer-all { grid-column: 1 / 3; margin-right: 24px; }
+
 /* pricing */
 .bp-plans { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-2); }
 .bp-plan-col { padding: 32px 24px 0; display: flex; flex-direction: column; position: relative; }
@@ -294,6 +318,16 @@ a:hover > .bp-arrow { transform: translateX(4px); }
   .bp-plan-head { padding-right: 0; margin-bottom: 24px; } .bp-plan .bp-lead { margin-bottom: 40px; }
   .bp-plan-copy { padding-inline: 0; }
   .bp-plan-art { position: static; padding: 0; margin-top: 48px; }
+  .bp-home-offer-head, .bp-offer-list, .bp-home-offer-all { grid-column: 1 / -1; padding-right: 0; margin-right: 0; }
+  .bp-home-offer-head { margin-bottom: 40px; }
+  .bp-offer-list { border-top: 1px solid var(--line-2); }
+  .bp-offer-item { min-height: 0; }
+  .bp-offer-item + .bp-offer-item { border-top: 1px solid var(--line-2); }
+  .bp-offer-item a { padding-block: 24px; gap: 10px; }
+  .bp-offer-item b { justify-content: space-between; font-size: 26px; color: var(--papier); }
+  .bp-offer-item b .bp-arrow { width: 18px; height: 18px; }
+  .bp-offer-item :is(b .bp-arrow, span) { opacity: 1; }
+  .bp-offer-panel { display: none; }
   .bp-plans, .bp-quotes, .bp-facts { grid-template-columns: 1fr; }
   .bp-plan-col, .bp-quote, .bp-facts div { border-right: 0; border-bottom: 1px solid var(--line); }
   .bp-plan-col { padding: 28px 16px 0; } .bp-plan-col .bp-row-act { margin: 0 -16px; }
@@ -396,6 +430,7 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) {
   .bp-rails span, .bp-rails .bp-shell::before, .bp-hero-copy h1, .bp-hero-copy .bp-lead, .bp-hero-copy .bp-rows-act, .bp-build, .bp-code-win,
   .bp-steps::before, .bp-collage-col { animation: none !important; }
+  .bp-offer-item :is(b .bp-arrow, span), .bp-offer-panel .bp-offer-art, .bp-offer-panel .bp-offer-art .bp-route { transition: none; }
   .bp-stagger > * { opacity: 1; transform: none; transition: none; }
   .bp-row-act::before, .bp-plan-col::before { transition: none; }
 }
