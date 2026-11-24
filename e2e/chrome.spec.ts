@@ -40,7 +40,7 @@ test.describe("navbar on desktop", () => {
 
   test("the open panel dims the page and a click on the dim closes it", async ({ page }) => {
     await page.goto("/o-nas");
-    const dim = page.locator(".bp-dim");
+    const dim = page.locator(".bp-page-dim");
     await expect(dim).not.toHaveAttribute("data-open", "");
     await page.getByRole("navigation", { name: "Główna nawigacja" }).getByRole("link", { name: "Oferta" }).hover();
     await expect(dim).toHaveAttribute("data-open", "");
@@ -58,15 +58,15 @@ test.describe("navbar on desktop", () => {
     await expect(shop).toBeVisible();
     await page.mouse.move(700, 800);
     await expect(shop).toBeHidden();
-    await expect(page.locator(".bp-dim")).not.toHaveAttribute("data-open", "");
+    await expect(page.locator(".bp-page-dim")).not.toHaveAttribute("data-open", "");
   });
 
   test("Escape closes the panel and removes the dim", async ({ page }) => {
     await page.goto("/o-nas");
     await page.getByRole("navigation", { name: "Główna nawigacja" }).getByRole("link", { name: "Oferta" }).focus();
-    await expect(page.locator(".bp-dim")).toHaveAttribute("data-open", "");
+    await expect(page.locator(".bp-page-dim")).toHaveAttribute("data-open", "");
     await page.keyboard.press("Escape");
-    await expect(page.locator(".bp-dim")).not.toHaveAttribute("data-open", "");
+    await expect(page.locator(".bp-page-dim")).not.toHaveAttribute("data-open", "");
   });
 
   test("stays pinned to the top while scrolling", async ({ page }) => {
