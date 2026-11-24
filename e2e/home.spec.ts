@@ -19,12 +19,21 @@ test("the work collage links six client sites and the full list", async ({ page 
   await expect(works.getByRole("link", { name: "Wszystkie realizacje" })).toHaveAttribute("href", "/realizacje");
 });
 
-test.describe("reduced motion collage", () => {
-  test.use({ contextOptions: { reducedMotion: "reduce" } });
-  test("collage columns do not move", async ({ page }) => {
+test.describe("collage drift", () => {
+  const drift = async (page: import("@playwright/test").Page, reduce: boolean, testInfo: import("@playwright/test").TestInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "drift is desktop only");
+    await page.emulateMedia({ reducedMotion: reduce ? "reduce" : "no-preference" });
     await page.goto("/");
-    const cols = page.locator(".bp-collage-col");
-    for (const i of [0, 1, 2]) await expect(cols.nth(i)).toHaveCSS("animation-name", "none");
+    test.skip(!(await page.evaluate(() => CSS.supports("animation-timeline: view()"))), "no scroll-driven animations");
+    return page.locator(".bp-collage-col").nth(1);
+  };
+
+  test("columns drift by default (positive control)", async ({ page }, testInfo) => {
+    await expect(await drift(page, false, testInfo)).toHaveCSS("animation-name", "bp-drift");
+  });
+
+  test("columns do not move with reduced motion", async ({ page }, testInfo) => {
+    await expect(await drift(page, true, testInfo)).toHaveCSS("animation-name", "none");
   });
 });
 
