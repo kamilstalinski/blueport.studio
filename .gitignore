@@ -55,3 +55,6 @@ design/logo/kit/blueport-studio-logo/
 design/logo/kit/blueport-studio-logo.zip
 # asset library copied in for the rejected first prototype (design/site); 37 MB of third-party files
 design/site/assets/
+
+.superpowers/
+.worktrees/
