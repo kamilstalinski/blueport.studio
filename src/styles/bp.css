@@ -253,6 +253,17 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 .bp-steps .bp-day { padding: 26px 24px; color: var(--kobalt-ink); }
 .bp-steps .bp-what { padding: 22px 24px; display: grid; gap: 6px; border-left: 1px solid var(--line); }
 .bp-steps .bp-what p { font-size: 16px; max-width: 36em; }
+/* desktop: five equal steps side by side under a heading split across the four columns */
+@media (min-width: 1024px) {
+  #proces .bp-sec-head { grid-column: 1 / 5; display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: end; padding: 0; margin-bottom: 64px; }
+  #proces .bp-sec-head p { margin-top: 0; grid-column: 2 / 3; }
+  .bp-steps { grid-column: 1 / 5; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .bp-steps li { grid-template-columns: 1fr; align-content: start; border-bottom: 0; }
+  .bp-steps li + li { border-left: 1px solid var(--line); }
+  .bp-steps .bp-day { padding: 24px 20px 0; }
+  .bp-steps .bp-what { padding: 10px 20px 28px; border-left: 0; }
+  .bp-steps .bp-what p { font-size: 15px; }
+}
 
 /* quotes */
 .bp-quotes { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-2); }
@@ -388,6 +399,7 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 @keyframes bp-rise { from { transform: translateY(18px); filter: blur(8px); } }
 @keyframes bp-fade { from { opacity: 0; transform: translateY(24px); } }
 @keyframes bp-grow { from { transform: scaleY(0); } }
+@keyframes bp-grow-x { from { transform: scaleX(0); } }
 
 .bp-rails span { transform-origin: top; animation: bp-draw 1.4s var(--ease) both; }
 .bp-rails span:nth-child(2) { animation-delay: .08s; } .bp-rails span:nth-child(3) { animation-delay: .16s; } .bp-rails span:nth-child(4) { animation-delay: .24s; }
@@ -422,6 +434,9 @@ a:hover > .bp-arrow { transform: translateX(4px); }
 @supports (animation-timeline: view()) {
   .bp-steps { position: relative; }
   .bp-steps::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--kobalt); transform-origin: top; animation: bp-grow linear both; animation-timeline: view(); animation-range: cover 30% cover 75%; z-index: 1; }
+  @media (min-width: 1024px) {
+    .bp-steps::before { left: 0; right: 0; top: -1px; bottom: auto; width: auto; height: 2px; transform-origin: left; animation-name: bp-grow-x; animation-range: cover 20% cover 60%; }
+  }
   /* work collage: columns drift against each other (desktop only) */
   @media (min-width: 1024px) {
     .bp-collage-col { animation: bp-drift linear both; animation-timeline: view(); }

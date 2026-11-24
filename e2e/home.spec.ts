@@ -194,3 +194,33 @@ test("the whole home page has no axe violations", async ({ page }) => {
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test("the process reads left to right on desktop", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop layout only");
+  await page.goto("/");
+  const steps = section(page, "Od zapytania do publikacji w pięciu krokach").locator(".bp-steps li");
+  const [a, b] = [await steps.nth(0).boundingBox(), await steps.nth(1).boundingBox()];
+  expect(b!.x).toBeGreaterThan(a!.x);
+  expect(Math.abs(b!.y - a!.y)).toBeLessThan(2);
+});
+
+test("the process line is drawn horizontally by scroll (positive control)", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "desktop only");
+  await page.goto("/");
+  test.skip(!(await page.evaluate(() => CSS.supports("animation-timeline: view()"))), "no scroll-driven animations");
+  const name = await page.locator(".bp-steps").evaluate((el) => getComputedStyle(el, "::before").animationName);
+  expect(name).toBe("bp-grow-x");
+});
+
+test.describe("reduced motion process", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+  test("the process line is fully drawn", async ({ page }) => {
+    await page.goto("/");
+    const line = await page.locator(".bp-steps").evaluate((el) => {
+      const s = getComputedStyle(el, "::before");
+      return { animation: s.animationName, transform: s.transform };
+    });
+    expect(line.animation).toBe("none");
+    expect(line.transform === "none" || line.transform === "matrix(1, 0, 0, 1, 0, 0)").toBe(true);
+  });
+});
