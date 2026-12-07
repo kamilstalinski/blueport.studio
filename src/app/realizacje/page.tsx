@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { pageMeta } from "@/lib/pageMeta";
+
 import { PageHead } from "@/components/pages/PageHead";
 import { CtaBand } from "@/components/sections/home/CtaBand";
 import { QuotesSection } from "@/components/sections/home/QuotesSection";
@@ -7,13 +9,12 @@ import { ScrollingFrame } from "@/components/sections/home/ScrollingFrame";
 import { InView } from "@/components/ui/InView";
 import { WORK_SITES } from "@/constants/work";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/realizacje",
   title: "Realizacje stron internetowych dla firm",
   description:
     "Osiem stron i sklepów internetowych dla małych firm: gabinet fizjoterapii, sklep streetwear, szkółka drzew i inne. Zobacz, jak je zaprojektowaliśmy.",
-  alternates: { canonical: "https://blueport.studio/realizacje" },
-  openGraph: { url: "https://blueport.studio/realizacje" },
-};
+});
 
 export default function RealizacjePage() {
   return (

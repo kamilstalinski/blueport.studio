@@ -239,7 +239,7 @@ test.describe("kontakt form", () => {
       () => document.activeElement?.getAttribute("aria-invalid") === "true" && !!document.getElementById("contact-name-error")
     );
 
-    await expect(page.getByText("Podaj imię, żebyśmy wiedzieli jak się zwracać.")).toBeVisible();
+    await expect(page.getByText("Podaj imię, żebyśmy wiedzieli, jak się do Ciebie zwracać.")).toBeVisible();
     await expect(page.getByText("Ten adres e-mail wygląda na niepełny.")).toBeVisible();
     await expect(page.getByText("Napisz choć jedno zdanie o projekcie.")).toBeVisible();
     await expect(page.getByLabel("Imię")).toBeFocused();
@@ -253,7 +253,7 @@ test.describe("kontakt form", () => {
     await expectNoAxeViolations(page);
 
     await page.getByLabel("Imię").fill("Anna");
-    await expect(page.getByText("Podaj imię, żebyśmy wiedzieli jak się zwracać.")).toHaveCount(0);
+    await expect(page.getByText("Podaj imię, żebyśmy wiedzieli, jak się do Ciebie zwracać.")).toHaveCount(0);
     expect(posted).toBe(false);
   });
 
@@ -288,7 +288,9 @@ test.describe("kontakt form", () => {
     await page.getByLabel("Wiadomość").fill("Sklep z ceramiką, około 40 produktów.");
     await page.getByRole("button", { name: "Wyślij zapytanie" }).click();
 
-    await expect(page.getByRole("status")).toHaveText("Coś poszło nie tak. Napisz bezpośrednio na kontakt@blueport.studio");
+    const alert = page.locator("form").getByRole("alert");
+    await expect(alert).toContainText("Nie udało się wysłać wiadomości.");
+    await expect(alert.getByRole("link", { name: "kontakt@blueport.studio" })).toHaveAttribute("href", "mailto:kontakt@blueport.studio");
     await expect(page.getByRole("button", { name: "Wyślij zapytanie" })).toBeEnabled();
   });
 });

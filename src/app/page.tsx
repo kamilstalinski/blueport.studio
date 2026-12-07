@@ -23,8 +23,11 @@ export default function HomePage() {
         </div>
       </div>
       <HeroHome />
-      <WorkWall />
-      <PlanSection />
+      {/* the work section stays pinned only while Plan scrolls over it: sticky ends with this wrapper */}
+      <div className="bp-ride">
+        <WorkWall />
+        <PlanSection />
+      </div>
       <HomeOffer />
       <HomePricing />
       <ProcessSection />

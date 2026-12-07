@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import { pageMeta } from "@/lib/pageMeta";
 import Link from "next/link";
 
 import { ContactForm } from "@/components/contact/ContactForm";
@@ -6,13 +8,12 @@ import { PageHead } from "@/components/pages/PageHead";
 import { Arrow } from "@/components/ui/Arrow";
 import { InView } from "@/components/ui/InView";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/kontakt",
   title: "Kontakt: strony, sklepy, reklamy i AI",
   description:
     "Strony, sklepy, reklamy i wdrożenia AI dla firm ze Szczecina i z całej Polski. Odpowiadamy w 24 h w dni robocze. Napisz przez formularz albo zadzwoń.",
-  alternates: { canonical: "https://blueport.studio/kontakt" },
-  openGraph: { url: "https://blueport.studio/kontakt" },
-};
+});
 
 const DIRECT = [
   { term: "E-mail", value: <a href="mailto:kontakt@blueport.studio">kontakt@blueport.studio</a> },

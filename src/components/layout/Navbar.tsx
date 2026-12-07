@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useLenis } from "lenis/react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
 
@@ -38,7 +39,10 @@ export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
+  const offerRef = useRef<HTMLAnchorElement>(null);
+  const skipFocusOpen = useRef(false);
   const openTimer = useRef<number>(0);
+  const lenis = useLenis();
 
   const closeAll = useCallback(() => {
     window.clearTimeout(openTimer.current);
@@ -51,6 +55,10 @@ export function Navbar() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (isMenuOpen) burgerRef.current?.focus(); /* the links are about to be hidden: hand focus back to the control that opened them */
+      if (document.activeElement?.closest(".bp-mega")) {
+        skipFocusOpen.current = true; /* back on "Oferta" without its onFocus reopening the panel */
+        offerRef.current?.focus();
+      }
       closeAll();
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -58,6 +66,20 @@ export function Navbar() {
   }, [isMenuOpen, isPanelOpen, closeAll]);
 
   useEffect(() => closeAll, [pathname, closeAll]);
+
+  // the open sheet covers the page: the page behind must not scroll or take focus
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const behind = document.querySelectorAll<HTMLElement>("#main-content, .bp-foot");
+    behind.forEach((el) => (el.inert = true));
+    document.documentElement.style.overflow = "hidden";
+    lenis?.stop();
+    return () => {
+      behind.forEach((el) => (el.inert = false));
+      document.documentElement.style.overflow = "";
+      lenis?.start();
+    };
+  }, [isMenuOpen, lenis]);
 
   const toggleMenu = useCallback(() => setIsMenuOpen((open) => !open), []);
   const openPanelSoon = () => {
@@ -83,11 +105,15 @@ export function Navbar() {
         <nav className="bp-nav" aria-label="Główna nawigacja">
           {NAV_LINKS.map((link) =>
             link.href === "/oferta" ? (
-              <div key={link.href} className="bp-nav-item" onMouseEnter={openPanelSoon} onFocus={() => setIsPanelOpen(true)} onBlur={leaveItem}>
-                <Link href={link.href} aria-current={current(link.href)} data-open={isPanelOpen ? "" : undefined} onClick={closeAll}>
+              <div key={link.href} className="bp-nav-item" onMouseEnter={openPanelSoon} onFocus={() => {
+                  if (skipFocusOpen.current) skipFocusOpen.current = false;
+                  else setIsPanelOpen(true);
+                }} onBlur={leaveItem}>
+                <Link ref={offerRef} href={link.href} aria-current={current(link.href)} data-open={isPanelOpen ? "" : undefined} onClick={closeAll}>
                   {link.label}
                 </Link>
-                <div className="bp-mega" data-open={isPanelOpen ? "" : undefined}>
+                {/* inert while closed: its fade-out keeps it visible for .3s, and Tab must not land in a closing panel */}
+                <div className="bp-mega" data-open={isPanelOpen ? "" : undefined} inert={!isPanelOpen}>
                   <div className="bp-shell bp-mega-grid">
                     <div className="bp-mega-col">
                       <p className="bp-mono">Usługi</p>

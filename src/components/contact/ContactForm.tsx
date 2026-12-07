@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -53,7 +54,8 @@ export function ContactForm({ initialTopic }: { initialTopic?: string }) {
     setErrors(found);
     submitting.current = true;
     try {
-      await handleSubmit({ ...fields, name: fields.name.trim(), email: fields.email.trim(), message: fields.message.trim() });
+      const website = (event.currentTarget.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
+      await handleSubmit({ ...fields, name: fields.name.trim(), email: fields.email.trim(), message: fields.message.trim(), ...(website && { website }) });
     } finally {
       submitting.current = false;
     }
@@ -82,6 +84,11 @@ export function ContactForm({ initialTopic }: { initialTopic?: string }) {
 
   return (
     <form className="bp-form" onSubmit={onSubmit} noValidate aria-busy={isSending}>
+      {/* honeypot: hidden from people and assistive tech; bots that fill every field get a silent "ok" from the API */}
+      <div className="bp-hp" aria-hidden="true">
+        <label htmlFor="contact-website">Strona www</label>
+        <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
       <div className={cn("bp-field", errors.name && "bp-invalid")}>
         <label htmlFor="contact-name">Imię</label>
         <input
@@ -93,6 +100,7 @@ export function ContactForm({ initialTopic }: { initialTopic?: string }) {
           type="text"
           placeholder="Jak się do Ciebie zwracać?"
           autoComplete="given-name"
+          maxLength={100}
           required
           value={fields.name}
           onChange={(event) => setText("name", event.target.value)}
@@ -113,6 +121,7 @@ export function ContactForm({ initialTopic }: { initialTopic?: string }) {
           type="email"
           placeholder="nazwa@firma.pl"
           autoComplete="email"
+          maxLength={254}
           required
           value={fields.email}
           onChange={(event) => setText("email", event.target.value)}
@@ -153,6 +162,7 @@ export function ContactForm({ initialTopic }: { initialTopic?: string }) {
           id="contact-message"
           name="message"
           placeholder="Czym zajmuje się Twoja firma i co ma robić strona?"
+          maxLength={5000}
           required
           value={fields.message}
           onChange={(event) => setText("message", event.target.value)}
@@ -175,8 +185,18 @@ export function ContactForm({ initialTopic }: { initialTopic?: string }) {
           </>
         )}
       </button>
-      <p className="bp-form-status" role="status" aria-live="polite">
-        {formState.status === "error" ? formState.error : ""}
+      <p className="bp-form-note">
+        Wysyłając formularz, przekazujesz nam imię, e-mail i treść wiadomości, żebyśmy mogli odpowiedzieć. Szczegóły
+        w <Link href="/polityka-prywatnosci">polityce prywatności</Link>.
+      </p>
+      <p className="bp-form-status" role="alert">
+        {formState.status === "error" && (
+          <>
+            Nie udało się wysłać wiadomości. Spróbuj jeszcze raz albo napisz na{" "}
+            <a href="mailto:kontakt@blueport.studio">kontakt@blueport.studio</a> lub zadzwoń:{" "}
+            <a href="tel:+48534287233">+48&nbsp;534&nbsp;287&nbsp;233</a>.
+          </>
+        )}
       </p>
     </form>
   );
