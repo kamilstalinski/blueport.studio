@@ -1,25 +1,26 @@
 import type { Metadata } from "next";
 
+import { pageMeta } from "@/lib/pageMeta";
+
 import { FaqTeaser } from "@/components/pages/FaqTeaser";
-import { PageGrainient } from "@/components/sections/PageGrainient";
+import { PageSilk } from "@/components/sections/PageSilk";
 import { CtaBand } from "@/components/sections/home/CtaBand";
 import { ProcessSection } from "@/components/sections/home/ProcessSection";
 import { WorkWall } from "@/components/sections/home/WorkWall";
 import { OfferGroup } from "@/components/sections/offer/OfferGroup";
 import { OfferHero } from "@/components/sections/offer/OfferHero";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/oferta",
   title: "Oferta: strony, sklepy, reklamy i AI",
   description:
     "Strony internetowe, sklepy WooCommerce, reklamy Meta i Google oraz wdrożenia AI dla małych firm ze Szczecina i całej Polski. Zobacz, co obejmuje każda usługa.",
-  alternates: { canonical: "https://blueport.studio/oferta" },
-  openGraph: { url: "https://blueport.studio/oferta" },
-};
+});
 
 export default function OfferPage() {
   return (
     <div className="bp-home bp-scope">
-      <PageGrainient />
+      <PageSilk />
       {/* the construction grid: four ruled columns the full height of the page */}
       <div className="bp-rails" aria-hidden="true">
         <div className="bp-shell">

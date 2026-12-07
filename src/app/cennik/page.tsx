@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import { pageMeta } from "@/lib/pageMeta";
 import Link from "next/link";
 
 import { PageHead } from "@/components/pages/PageHead";
@@ -8,13 +10,12 @@ import { CtaBand } from "@/components/sections/home/CtaBand";
 import { HomePricing } from "@/components/sections/home/HomePricing";
 import { InView } from "@/components/ui/InView";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/cennik",
   title: "Cennik stron internetowych: od 2 500 zł",
   description:
     "Strony firmowe od 2 500 zł, sklepy WooCommerce od 4 900 zł, ceny netto. Tabela z tym, co zawiera każdy pakiet. Hosting i domena bez naszej marży.",
-  alternates: { canonical: "https://blueport.studio/cennik" },
-  openGraph: { url: "https://blueport.studio/cennik" },
-};
+});
 
 export default function CennikPage() {
   return (

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import { pageMeta } from "@/lib/pageMeta";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -9,12 +11,12 @@ import { Arrow, Lock } from "@/components/ui/Arrow";
 import { ABOUT_CLIENTS, ABOUT_NOT_FOR, ABOUT_STORY, ABOUT_TECHS } from "@/constants/about";
 import { WORK_SITES, type WorkSlug } from "@/constants/work";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/o-nas",
   title: "Studio webowe Szczecin: Kamil i Rafał",
-  description: "Blueport to studio webowe ze Szczecina. Kamil i Rafał projektują strony WordPress i sklepy WooCommerce dla małych firm z całej Polski. Poznaj nas.",
-  alternates: { canonical: "https://blueport.studio/o-nas" },
-  openGraph: { url: "https://blueport.studio/o-nas" },
-};
+  description:
+    "Blueport to studio webowe ze Szczecina. Kamil i Rafał projektują strony WordPress i sklepy WooCommerce dla małych firm z całej Polski. Poznaj nas.",
+});
 
 const site = (slug: WorkSlug) => WORK_SITES.find((entry) => entry.slug === slug)!;
 

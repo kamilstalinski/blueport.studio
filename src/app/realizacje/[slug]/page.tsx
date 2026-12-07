@@ -29,6 +29,8 @@ function caseStudySeo(slug: string) {
   };
 }
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return WORK_SITES.map((site) => ({ slug: site.slug }));
 }
@@ -37,12 +39,7 @@ export async function generateMetadata({ params }: PageParamsSlug): Promise<Meta
   const { slug } = await params;
   const seo = caseStudySeo(slug);
 
-  if (!seo) {
-    return {
-      title: "Realizacja — Blueport Studio",
-      alternates: { canonical: `${SITE_URL}/realizacje` },
-    };
-  }
+  if (!seo) return {};
 
   return {
     title: seo.title,

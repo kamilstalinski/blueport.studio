@@ -26,9 +26,9 @@ describe("sitemap", () => {
 });
 
 describe("robots", () => {
-  it("blocks the legal pages and the API", () => {
+  it("blocks only the API, so crawlers can read the legal pages' noindex", () => {
     expect(robots()).toEqual({
-      rules: [{ userAgent: "*", allow: "/", disallow: ["/polityka-prywatnosci", "/regulamin", "/api/"] }],
+      rules: [{ userAgent: "*", allow: "/", disallow: ["/api/"] }],
       sitemap: "https://blueport.studio/sitemap.xml",
     });
   });

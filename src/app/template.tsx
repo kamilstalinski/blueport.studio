@@ -1,32 +1,5 @@
-"use client";
-
-import { useEffect } from "react";
-import { usePathname } from "next/navigation";
-import { m } from "framer-motion";
-import { ease } from "@/constants/animations";
-
-export default function Template({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const pathname = usePathname();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname]);
-
-  return (
-    <m.div
-      style={{ opacity: 0 }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{
-        duration: 0.35,
-        ease: ease.smooth,
-      }}
-    >
-      {children}
-    </m.div>
-  );
+// Re-mounts on every route change, so the CSS fade replays; CSS (not JS) so the page is visible without JavaScript.
+// No manual scrollTo: Next scrolls to the top itself, and keeps #anchor targets (/cennik#price-table-title).
+export default function Template({ children }: { children: React.ReactNode }) {
+  return <div className="bp-page-in">{children}</div>;
 }

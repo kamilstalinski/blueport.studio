@@ -18,7 +18,6 @@ const SCOPED_FILES = [
   "src/components/sections/home/ProcessSection.tsx",
   "src/components/sections/home/PlanSection.tsx",
   "src/components/sections/home/WorkWall.tsx",
-  "src/components/sections/home/LiveDomains.tsx",
   "src/components/sections/home/QuotesSection.tsx",
   "src/components/pages/AboutStatement.tsx",
   "src/components/pages/ProcessDetail.tsx",

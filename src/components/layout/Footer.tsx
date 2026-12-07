@@ -54,12 +54,14 @@ export function Footer() {
           </div>
         </div>
         <div className="bp-legal">
-          <span>© {new Date().getFullYear()} Blueport Studio</span>
+          {/* the static HTML carries the build year; without the flag a new year would mismatch on hydration */}
+          <span suppressHydrationWarning>© {new Date().getFullYear()} Blueport Studio</span>
           <span>
             <Link href="/polityka-prywatnosci">Polityka prywatności</Link> · <Link href="/regulamin">Regulamin</Link>
           </span>
         </div>
       </div>
+      <p className="bp-foot-word" aria-hidden="true" translate="no">blueport</p>
     </footer>
   );
 }

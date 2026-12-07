@@ -4,17 +4,14 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 
 /* loaded after hydration so the shader never competes with the h1 for LCP */
-const Grainient = dynamic(() => import("@/components/backgrounds/Grainient"), { ssr: false });
+const Silk = dynamic(() => import("@/components/backgrounds/Silk"), { ssr: false });
 
-/* the owner's Grainient settings, its orange ramp translated into the brand's blues and held dark: the brightest
-   stop (#1A2F7E) keeps the grey body text at 5.5:1 wherever the bands pass. Sygnał stays out: never on Kobalt */
-const COLORS = ["#05080D", "#0A0F17", "#101A3A", "#16286A", "#1A2F7E"];
 const MAX_BLUR_PX = 28;
 
-/** The homepage's ground: React Bits Grainient fixed behind every section, stirred by the cursor. It blurs as the
-    hero scrolls away (sharp at the top, fully soft once the second section fills the screen), under a dark vignette
-    that keeps the colour off the page edges. */
-export function PageGrainient() {
+/** The homepage's ground: React Bits Silk fixed behind every section, in the brand blue held dark (its brightest fold
+    is #132459, which keeps the grey body text readable) with a faint Sygnał accent on the brightest folds. It blurs
+    as the hero scrolls away, under a dark vignette that keeps the colour off the page edges. */
+export function PageSilk() {
   const layerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,17 +40,7 @@ export function PageGrainient() {
   return (
     <div ref={layerRef} className="bp-page-bg" aria-hidden="true">
       <div className="bp-page-bg__paint">
-        <Grainient
-          colors={COLORS}
-          angle={165}
-          flow={2}
-          silk={0.81}
-          grainAmount={0.1}
-          bands={2}
-          scale={1.95}
-          speed={1.25}
-          grainSize={1}
-        />
+        <Silk color="#132459" accent="#FF5A1F" accentStrength={0.22} speed={3} scale={1} rotation={0.35} noiseIntensity={0.7} />
       </div>
     </div>
   );

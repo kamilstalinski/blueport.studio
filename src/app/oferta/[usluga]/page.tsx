@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+
+import { pageMeta } from "@/lib/pageMeta";
 import { notFound } from "next/navigation";
 
 import { FaqList } from "@/components/pages/FaqList";
@@ -20,13 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = getService((await params).usluga);
   if (!service) return {};
-  const url = `https://blueport.studio/oferta/${service.slug}`;
-  return {
-    title: service.metaTitle,
-    description: service.metaDescription,
-    alternates: { canonical: url },
-    openGraph: { url },
-  };
+  return pageMeta({ path: `/oferta/${service.slug}`, title: service.metaTitle, description: service.metaDescription });
 }
 
 export default async function ServicePage({ params }: Props) {

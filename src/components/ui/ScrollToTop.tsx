@@ -1,5 +1,6 @@
 "use client";
 
+import { useLenis } from "lenis/react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
@@ -7,6 +8,7 @@ const showAfterScrollY = 300;
 
 export function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false);
+  const lenis = useLenis();
 
   useEffect(() => {
     const handleScroll = () => setIsVisible(window.scrollY > showAfterScrollY);
@@ -16,7 +18,9 @@ export function ScrollToTop() {
   }, []);
 
   const handleScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // through Lenis when it runs, or its wheel animation fights the native smooth scroll
+    if (lenis) lenis.scrollTo(0);
+    else window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
   return (
@@ -31,6 +35,8 @@ export function ScrollToTop() {
         if (e.detail === 0) handleScrollToTop();
       }}
       aria-label="Przewiń do góry"
+      tabIndex={isVisible ? 0 : -1}
+      aria-hidden={!isVisible}
       className={cn(
         "nav-glass-btn fixed bottom-6 right-6 z-[130] flex h-12 w-12 items-center justify-center rounded-button text-foreground transition-all duration-300 hover:-translate-y-1 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         isVisible

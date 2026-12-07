@@ -30,7 +30,7 @@ function ChapterVisual({ kind, decorative = false }: { kind: ProcessChapter["vis
               <div><dt>Pakiet</dt><dd>Strona Pro, WordPress</dd></div>
               <div><dt>Zakres</dt><dd>do 10 podstron, projekt od zera</dd></div>
               <div className="bp-pc-doc-key"><dt>Cena</dt><dd>3 900 zł netto</dd></div>
-              <div className="bp-pc-doc-key"><dt>Publikacja</dt><dd>9 grudnia 2026</dd></div>
+              <div className="bp-pc-doc-key"><dt>Publikacja</dt><dd>data ustalona przed startem</dd></div>
               <div><dt>Wsparcie po starcie</dt><dd>30 dni</dd></div>
             </dl>
             <div className="bp-pc-doc-sign" aria-hidden="true"><span>Zamawiający</span><span>Wykonawca</span></div>

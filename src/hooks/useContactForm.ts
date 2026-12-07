@@ -10,14 +10,14 @@ const INITIAL_STATE: ContactFormState = {
 
 type UseContactFormReturn = {
   formState: ContactFormState;
-  handleSubmit: (data: ContactFormData) => Promise<void>;
+  handleSubmit: (data: ContactFormData & { website?: string }) => Promise<void>;
   resetForm: () => void;
 };
 
 export function useContactForm(): UseContactFormReturn {
   const [formState, setFormState] = useState<ContactFormState>(INITIAL_STATE);
 
-  const handleSubmit = useCallback(async (data: ContactFormData): Promise<void> => {
+  const handleSubmit = useCallback(async (data: ContactFormData & { website?: string }): Promise<void> => {
     setFormState({ status: "loading", error: null });
 
     try {
@@ -36,8 +36,7 @@ export function useContactForm(): UseContactFormReturn {
     } catch (error) {
       setFormState({
         status: "error",
-        error:
-          "Coś poszło nie tak. Napisz bezpośrednio na kontakt@blueport.studio",
+        error: "Nie udało się wysłać wiadomości.",
       });
       console.error("Contact form error:", error);
     }

@@ -8,7 +8,7 @@ describe("validateContact", () => {
 
   it("returns the spec's messages for each broken field", () => {
     expect(validateContact({ name: "  ", email: "anna@firma", message: "krótko" })).toEqual({
-      name: "Podaj imię, żebyśmy wiedzieli jak się zwracać.",
+      name: "Podaj imię, żebyśmy wiedzieli, jak się do Ciebie zwracać.",
       email: "Ten adres e-mail wygląda na niepełny.",
       message: "Napisz choć jedno zdanie o projekcie.",
     });

@@ -2,7 +2,7 @@ import { Resend } from "resend";
 import { NextResponse } from "next/server";
 import type { ContactFormData } from "@/types/contact.types";
 import { CONTACT_TOPICS, type ContactTopic } from "@/constants/contact";
-import { isContactTopic } from "@/lib/contactValidation";
+import { isContactTopic, validateContact } from "@/lib/contactValidation";
 
 // Created per request: a module-level client makes `next build` require RESEND_API_KEY.
 const resend = () => new Resend(process.env.RESEND_API_KEY);
@@ -29,19 +29,69 @@ const EMAIL_DS = {
   space: { 2: "16px", 3: "24px", 4: "32px", 5: "40px", 6: "48px" },
 } as const;
 
+const MAX_BODY = 20_000;
+const MAX = { name: 100, email: 254, message: 5000 } as const;
+const RATE = { max: 5, windowMs: 10 * 60_000 };
+// shortcut: in-memory per-process limiter, fine for one PM2 process; move to Redis/KV if the app ever runs on several.
+const hits = new Map<string, number[]>();
+
+function rateLimited(ip: string, now = Date.now()): boolean {
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE.windowMs);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > RATE.max;
+}
+
+/** Test hook: the limiter is module state. */
+export function resetRateLimit() {
+  hits.clear();
+}
+
+const isText = (value: unknown): value is string => typeof value === "string";
+
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as Partial<ContactFormData>;
+    if (!request.headers.get("content-type")?.includes("application/json")) {
+      return NextResponse.json({ error: "Nieobsługiwany format" }, { status: 415 });
+    }
+    // Browsers always send Origin on cross-site POSTs; a foreign one means someone else's page is posting here.
+    const origin = request.headers.get("origin");
+    if (origin && new URL(origin).host !== new URL(request.url).host) {
+      return NextResponse.json({ error: "Niedozwolone źródło" }, { status: 403 });
+    }
+    // The proxy must forward the client IP; without it the limiter cannot tell visitors apart, so it stays off.
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || request.headers.get("x-real-ip");
+    if (ip && rateLimited(ip)) {
+      return NextResponse.json({ error: "Za dużo wiadomości, spróbuj za kilka minut" }, { status: 429 });
+    }
 
-    if (!body?.name || !body?.email || !body?.message || !body?.topic || !isContactTopic(body.topic)) {
+    const raw = await request.text();
+    if (raw.length > MAX_BODY) {
+      return NextResponse.json({ error: "Wiadomość jest za długa" }, { status: 413 });
+    }
+    const body = JSON.parse(raw) as Record<string, unknown>;
+
+    // Honeypot: a hidden field people never see. Answer "ok" so bots don't learn to skip it.
+    if (body.website) {
+      return NextResponse.json({ success: true }, { status: 200 });
+    }
+
+    if (!isText(body.name) || !isText(body.email) || !isText(body.message) || !isText(body.topic) || !isContactTopic(body.topic)) {
       return NextResponse.json({ error: "Brakuje wymaganych pól" }, { status: 400 });
     }
 
-    if (!isValidEmail(body.email)) {
+    const contactData: ContactFormData = { name: body.name.trim(), email: body.email.trim(), message: body.message.trim(), topic: body.topic };
+    const errors = validateContact(contactData);
+    if (errors.email) {
       return NextResponse.json({ error: "Nieprawidłowy format email" }, { status: 400 });
     }
+    if (errors.name || errors.message) {
+      return NextResponse.json({ error: "Brakuje wymaganych pól" }, { status: 400 });
+    }
+    if (contactData.name.length > MAX.name || contactData.email.length > MAX.email || contactData.message.length > MAX.message) {
+      return NextResponse.json({ error: "Wiadomość jest za długa" }, { status: 413 });
+    }
 
-    const contactData = body as ContactFormData;
     const projectLabel = TOPIC_LABELS[contactData.topic];
 
     const ownerEmail = process.env.OWNER_EMAIL ?? process.env.NOTIFICATION_EMAIL;
@@ -54,19 +104,18 @@ export async function POST(request: Request) {
       );
     }
 
+    // The lead is the owner's email: if it fails, the visitor must know. The confirmation is a courtesy, so its
+    // failure is only logged; failing the request would make the visitor send again and duplicate the lead.
     const [ownerResult, clientResult] = await Promise.allSettled([
       sendOwnerNotification(contactData, projectLabel, ownerEmail, resendFrom),
       sendClientConfirmation(contactData, resendFrom),
     ]);
 
-    const ownerRejected = ownerResult.status === "rejected" ? ownerResult.reason : null;
-    const clientRejected = clientResult.status === "rejected" ? clientResult.reason : null;
-
-    if (ownerRejected || clientRejected) {
-      console.error("Contact email error:", {
-        owner: ownerRejected,
-        client: clientRejected,
-      });
+    if (clientResult.status === "rejected") {
+      console.error("Contact confirmation email error:", clientResult.reason);
+    }
+    if (ownerResult.status === "rejected") {
+      console.error("Contact owner email error:", ownerResult.reason);
       return NextResponse.json({ error: "Błąd wysyłki wiadomości" }, { status: 500 });
     }
 
@@ -77,8 +126,10 @@ export async function POST(request: Request) {
   }
 }
 
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+/** Resend v6 resolves with { error } instead of throwing: turn that into a rejection. */
+async function send(payload: Parameters<ReturnType<typeof resend>["emails"]["send"]>[0]): Promise<void> {
+  const { error } = await resend().emails.send(payload);
+  if (error) throw new Error(`${error.name}: ${error.message}`);
 }
 
 async function sendOwnerNotification(
@@ -87,7 +138,7 @@ async function sendOwnerNotification(
   ownerEmail: string,
   resendFrom: string
 ): Promise<void> {
-  await resend().emails.send({
+  await send({
     from: resendFrom,
     to: ownerEmail,
     replyTo: data.email,
@@ -97,10 +148,10 @@ async function sendOwnerNotification(
 }
 
 async function sendClientConfirmation(data: ContactFormData, resendFrom: string): Promise<void> {
-  await resend().emails.send({
+  await send({
     from: resendFrom,
     to: data.email,
-    subject: "Otrzymałem Twoją wiadomość — Blueport Studio",
+    subject: "Otrzymaliśmy Twoją wiadomość — Blueport Studio",
     html: clientEmailHtml(data),
   });
 }
@@ -247,7 +298,6 @@ function ownerEmailHtml(data: ContactFormData, projectLabel: string): string {
 function clientEmailHtml(data: ContactFormData): string {
   const d = EMAIL_DS;
   const safeName = escapeHtml(data.name);
-  const safeMessage = escapeHtml(data.message).replace(/\n/g, "<br/>");
 
   const wrapperStyle =
     "max-width:580px;margin:" +
@@ -268,12 +318,6 @@ function clientEmailHtml(data: ContactFormData): string {
     d.border +
     ";text-align:center;";
   const bodyStyle = "padding:" + d.space[4] + ";";
-  const noteStyle =
-    "background:" +
-    d.primarySubtle +
-    ";border-left:3px solid " +
-    d.primary +
-    ";border-radius:12px;padding:16px 20px;margin-bottom:24px;";
   const footerStyle =
     "background:" +
     d.surfaceAlt +
@@ -297,24 +341,15 @@ function clientEmailHtml(data: ContactFormData): string {
           BLUEPORT STUDIO
         </p>
         <h1 style="margin:10px 0 0;font-size:22px;font-weight:700;color:${d.textPrimary};line-height:1.3;">
-          Cześć ${safeName}, otrzymałem Twoją wiadomość!
+          Cześć ${safeName}, otrzymaliśmy Twoją wiadomość!
         </h1>
       </div>
 
       <div style="${bodyStyle}">
         <p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:${d.textSecondary};">
-          Dziękuję za kontakt. Odezwę się do Ciebie w ciągu <strong style="color:${d.textPrimary};">24 godzin</strong>
+          Dziękujemy za kontakt. Odpiszemy w ciągu <strong style="color:${d.textPrimary};">24 godzin</strong>
           w dni robocze.
         </p>
-
-        <div style="${noteStyle}">
-          <p style="margin:0 0 6px;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:${d.muted};">
-            Twoja wiadomość
-          </p>
-          <p style="margin:0;font-size:14px;line-height:1.6;color:${d.textPrimary};opacity:0.9;">
-            ${safeMessage}
-          </p>
-        </div>
 
         <p style="margin:0;font-size:15px;line-height:1.7;color:${d.textSecondary};">
           Jeśli masz dodatkowe pytania, możesz śmiało odpisać na tego maila
@@ -327,7 +362,7 @@ function clientEmailHtml(data: ContactFormData): string {
 
       <div style="${footerStyle}">
         <p style="margin:0;font-size:13px;color:${d.muted};text-align:center;">
-          Kamil · Blueport Studio ·
+          Kamil i Rafał · Blueport Studio ·
           <a href="https://blueport.studio" style="color:${d.primary};text-decoration:none;">blueport.studio</a>
         </p>
       </div>

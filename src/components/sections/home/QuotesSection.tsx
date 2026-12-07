@@ -1,4 +1,4 @@
-import { InView } from "@/components/ui/InView";
+import { QuotesCarousel } from "@/components/sections/home/QuotesCarousel";
 import { TALLY } from "@/constants/process";
 import { TESTIMONIALS } from "@/constants/testimonials";
 
@@ -11,17 +11,7 @@ export function QuotesSection() {
           <p>Ze Szczecina, Warszawy i Poznania.</p>
         </div>
         <div className="bp-sec-body">
-          <InView className="bp-quotes bp-stagger" margin="0px 0px -25% 0px" threshold={0}>
-            {TESTIMONIALS.map((item) => (
-              <figure key={item.slug} className="bp-quote">
-                <blockquote>„{item.quote}”</blockquote>
-                <figcaption>
-                  <b>{item.author}</b>
-                  <span>{item.place}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </InView>
+          <QuotesCarousel items={TESTIMONIALS} />
           <div className="bp-facts">
             {TALLY.map((fact) => (
               <p key={fact.label}>
