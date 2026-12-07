@@ -49,7 +49,6 @@ CURSOR_RULES.md
 /playwright-report/
 # browser profiles and scratch output left by the design screenshot tools
 design/**/.chrome-*/
-design/**/.taste-skill/
 design/social/out/html/
 design/logo/kit/blueport-studio-logo/
 design/logo/kit/blueport-studio-logo.zip
