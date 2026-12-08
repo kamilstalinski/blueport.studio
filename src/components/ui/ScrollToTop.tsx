@@ -19,8 +19,9 @@ export function ScrollToTop() {
 
   const handleScrollToTop = () => {
     // through Lenis when it runs, or its wheel animation fights the native smooth scroll
-    if (lenis) lenis.scrollTo(0);
-    else window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lenis) lenis.scrollTo(0, { immediate: reduce });
+    else window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   };
 
   return (

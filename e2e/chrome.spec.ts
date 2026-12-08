@@ -129,3 +129,15 @@ test("the footer ends with the big blueport word, cut by the page edge", async (
   ]);
   expect(wordBottom).toBeGreaterThan(footerBottom);
 });
+
+test("under reduced motion the server-rendered page survives hydration (no full remount)", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() =>
+    document.addEventListener("DOMContentLoaded", () => {
+      (window as unknown as { __main: Element | null }).__main = document.getElementById("main-content");
+    }),
+  );
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => (window as unknown as { __main: Element | null }).__main?.isConnected)).toBe(true);
+});
